@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install test data surfaces studies figures headline paper all
+.PHONY: install test data surfaces studies spreads figures headline paper all
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -17,6 +17,12 @@ surfaces:          ## forwards, implied vols, cleaning, SVI and SSVI for every d
 studies:           ## fit quality, India VIX rebuild, weekly straddle, 30-day VRP, smile dynamics
 	$(PY) scripts/run_studies.py
 
+spreads:           ## put-spread backtest with NSE costs, slippage and margin
+	$(PY) scripts/run_spreads.py
+	$(PY) scripts/make_spread_figure.py
+	$(PY) scripts/run_timing.py
+	$(PY) scripts/make_timing_figure.py
+
 figures:
 	$(PY) scripts/make_figures.py
 
@@ -27,4 +33,4 @@ paper:             ## research note -> paper/research_note.pdf (needs pandoc + L
 	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
 	soffice --headless --convert-to pdf research_note.docx >/dev/null && rm -f research_note.docx
 
-all: test data surfaces studies figures headline
+all: test data surfaces studies spreads figures headline

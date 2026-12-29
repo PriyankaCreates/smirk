@@ -1,0 +1,10 @@
+slippage assumption,period,trades,mean return on margin %,NW t,win rate %,worst %
+no slippage,all,405,-0.00789502,-0.0107663,92.5926,-100.426
+no slippage,before curbs,297,-0.497919,-0.534828,92.5926,-100.426
+no slippage,after curbs,108,1.33967,1.42054,92.5926,-65.4212
+"base: max(0.10 pts, 3% of price) per leg",all,405,-0.268471,-0.365781,92.3457,-100.424
+"base: max(0.10 pts, 3% of price) per leg",before curbs,297,-0.773321,-0.829487,92.2559,-100.424
+"base: max(0.10 pts, 3% of price) per leg",after curbs,108,1.11987,1.19542,92.5926,-65.4884
+double,all,405,-0.526901,-0.717021,92.0988,-100.422
+double,before curbs,297,-1.04622,-1.12034,91.9192,-100.422
+double,after curbs,108,0.901238,0.968128,92.5926,-65.5554
