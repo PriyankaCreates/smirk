@@ -1,0 +1,4 @@
+roll rule,days,correlation,mean error (pts),mean abs error (pts),RMSE (pts),corr of daily changes
+skip monthly expiries with 0 days or fewer left,1951,0.996697,-0.454445,0.47658,0.732695,0.922344
+skip monthly expiries with 3 days or fewer left,1951,0.996925,-0.449251,0.472631,0.710572,0.919933
+skip monthly expiries with 7 days or fewer left,1951,0.995914,-0.42952,0.493211,0.764516,0.887369

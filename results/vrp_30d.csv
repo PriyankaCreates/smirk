@@ -1,0 +1,4 @@
+period,days,India VIX (mean),next-30-day realized vol (mean),VIX minus realized (vol pts),NW t (21 lags),% of days VIX above realized
+all,1931,17.072,14.4992,2.57281,4.0642,80.3729
+after curbs,496,14.1871,12.3291,1.85795,2.78726,75.2016
+before curbs,1435,18.0692,15.2493,2.8199,3.44792,82.1603

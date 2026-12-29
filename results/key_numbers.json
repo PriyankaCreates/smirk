@@ -1,0 +1,390 @@
+{
+  "sample": {
+    "first": "2019-01-02",
+    "last": "2026-12-28",
+    "days": 1968,
+    "curbs_date": "2024-11-20"
+  },
+  "surface": {
+    "days": 1968,
+    "slices_fitted": 15004,
+    "quotes_used": 453008,
+    "pct_quotes_removed_arbitrage": 19.421954559353356,
+    "svi_rmse_volpts_median": 0.2079815,
+    "ssvi_rmse_volpts_median": 0.6527945,
+    "pct_svi_slices_butterfly": 0.3265795787789923,
+    "pct_pairs_calendar": 1.5725682724762198,
+    "parity_vs_futures_bp_median_abs": 2.123234202898727,
+    "ssvi_rho_median": -0.30139
+  },
+  "vix": {
+    "roll_days": 3,
+    "days": 1951,
+    "corr": 0.9969247846680922,
+    "mean_error": -0.4492506512245759,
+    "mae": 0.4726313531887461,
+    "rmse": 0.7105719697153614,
+    "corr_changes": 0.91993250756362
+  },
+  "straddle": {
+    "weeks": 409,
+    "weeks_pre": 300,
+    "weeks_post": 109,
+    "pre": {
+      "period": "before curbs (to 19 Nov 2024)",
+      "weeks": 300.0,
+      "first": "2019-02-14",
+      "last": "2024-11-21",
+      "premium (% of index)": 1.7615744351640075,
+      "payoff (% of index)": 1.7921982493619624,
+      "premium / payoff": 0.9785540245883196,
+      "mean P&L (% of premium)": -3.308183784302251,
+      "mean P&L (% of index)": -0.05027135093223387,
+      "NW t": -0.5568993320478066,
+      "win rate %": 57.333333333333336,
+      "Sharpe (ann.)": -0.2164454676875426,
+      "worst week (% of index)": -12.21657083738575,
+      "max drawdown (% of index)": -29.446665940454192,
+      "ATM IV %": 15.824078759340205,
+      "realized vol %": 18.483477347705957
+    },
+    "post": {
+      "period": "after curbs (from 20 Nov 2024)",
+      "weeks": 109.0,
+      "first": "2024-11-21",
+      "last": "2026-12-22",
+      "premium (% of index)": 1.463036109300383,
+      "payoff (% of index)": 1.4820451369354308,
+      "premium / payoff": 0.9924544736902814,
+      "mean P&L (% of premium)": -1.9016248147538584,
+      "mean P&L (% of index)": -0.03570717666527573,
+      "NW t": -0.3469136611284023,
+      "win rate %": 49.54128440366973,
+      "Sharpe (ann.)": -0.23156228021414385,
+      "worst week (% of index)": -4.10107467677308,
+      "max drawdown (% of index)": -9.505561893412056,
+      "ATM IV %": 13.128860825597307,
+      "realized vol %": 13.44635857541813
+    },
+    "all": {
+      "period": "all weeks",
+      "weeks": 409.0,
+      "first": "2019-02-14",
+      "last": "2026-12-22",
+      "premium (% of index)": 1.682012876437516,
+      "payoff (% of index)": 1.7095413074194394,
+      "premium / payoff": 0.983013004808439,
+      "mean P&L (% of premium)": -2.8526548278030606,
+      "mean P&L (% of index)": -0.0463899450762475,
+      "NW t": -0.6474951966414038,
+      "win rate %": 55.256723716381416,
+      "Sharpe (ann.)": -0.2167440369634884,
+      "worst week (% of index)": -12.21657083738575,
+      "max drawdown (% of index)": -30.130556850017157,
+      "ATM IV %": 15.105793295335376,
+      "realized vol %": 17.28513765702119
+    },
+    "diff_post_minus_pre_pct_index": 0.014564174266958142,
+    "diff_t": 0.10638186279673656,
+    "premium_payoff_pre": 0.9785540245883196,
+    "premium_payoff_post": 0.9924544736902814,
+    "median_iv_over_rv_pre": 1.1770701012080176,
+    "median_iv_over_rv_post": 1.2199328263702265,
+    "gross_edge_pct_premium_all": -1.7280539635252512,
+    "breakeven_slippage_pct_premium_pre": -2.30818378430225,
+    "breakeven_slippage_pct_premium_post": -0.9016248147538588
+  },
+  "weekly_legs": {
+    "10-delta put | all weeks": {
+      "weeks": 406.0,
+      "strike / forward": 0.9690777526564962,
+      "premium / payoff": 1.3278102962931158,
+      "95% CI low": 0.8901984497736113,
+      "95% CI high": 2.229116433212342,
+      "P&L after costs (% of premium)": 23.563368063383578,
+      "NW t": 0.8550989092855528,
+      "win rate %": 92.85714285714286,
+      "worst week (% of index)": -9.175530558035318
+    },
+    "10-delta put | before curbs": {
+      "weeks": 297.0,
+      "strike / forward": 0.9677581567408546,
+      "premium / payoff": 1.0825830496460516,
+      "95% CI low": 0.687270008414902,
+      "95% CI high": 2.0161368883145983,
+      "P&L after costs (% of premium)": 6.511686802678356,
+      "NW t": 0.2406664114223718,
+      "win rate %": 92.5925925925926,
+      "worst week (% of index)": -9.175530558035318
+    },
+    "10-delta put | after curbs": {
+      "weeks": 109.0,
+      "strike / forward": 0.9726733488670058,
+      "premium / payoff": 2.5082966671814897,
+      "95% CI low": 1.2712014110882925,
+      "95% CI high": 7.582580771759008,
+      "P&L after costs (% of premium)": 58.990972190087604,
+      "NW t": 3.213987034575039,
+      "win rate %": 93.57798165137615,
+      "worst week (% of index)": -1.1946878329884576
+    },
+    "25-delta put | all weeks": {
+      "weeks": 409.0,
+      "strike / forward": 0.9850897473518483,
+      "premium / payoff": 1.1182082852360142,
+      "95% CI low": 0.8655247134840014,
+      "95% CI high": 1.5167214203558381,
+      "P&L after costs (% of premium)": 9.446764916959209,
+      "NW t": 0.6545530545954651,
+      "win rate %": 83.37408312958435,
+      "worst week (% of index)": -11.52881491405626
+    },
+    "25-delta put | before curbs": {
+      "weeks": 300.0,
+      "strike / forward": 0.9843783290542845,
+      "premium / payoff": 1.0823304835365726,
+      "95% CI low": 0.7832654711088886,
+      "95% CI high": 1.5834668956773221,
+      "P&L after costs (% of premium)": 6.4902632753658605,
+      "NW t": 0.4212315543900873,
+      "win rate %": 86.0,
+      "worst week (% of index)": -11.52881491405626
+    },
+    "25-delta put | after curbs": {
+      "weeks": 109.0,
+      "strike / forward": 0.987047779363492,
+      "premium / payoff": 1.2029484408768139,
+      "95% CI low": 0.8406963364210506,
+      "95% CI high": 1.8168575329291798,
+      "P&L after costs (% of premium)": 15.729582253701544,
+      "NW t": 1.0163301077378386,
+      "win rate %": 76.14678899082568,
+      "worst week (% of index)": -2.1158182267530674
+    },
+    "ATM straddle | all weeks": {
+      "weeks": 409.0,
+      "strike / forward": 0.9999664722907425,
+      "premium / payoff": 0.983013004808439,
+      "95% CI low": 0.9107188203214199,
+      "95% CI high": 1.0597663695836073,
+      "P&L after costs (% of premium)": -2.8526548278030606,
+      "NW t": -0.6474951966414038,
+      "win rate %": 55.256723716381416,
+      "worst week (% of index)": -12.21657083738575
+    },
+    "ATM straddle | before curbs": {
+      "weeks": 300.0,
+      "strike / forward": 0.9999501153058391,
+      "premium / payoff": 0.9785540245883196,
+      "95% CI low": 0.8926964683952794,
+      "95% CI high": 1.0727248804358103,
+      "P&L after costs (% of premium)": -3.308183784302251,
+      "NW t": -0.5568993320478066,
+      "win rate %": 57.333333333333336,
+      "worst week (% of index)": -12.21657083738575
+    },
+    "ATM straddle | after curbs": {
+      "weeks": 109.0,
+      "strike / forward": 1.0000114915152467,
+      "premium / payoff": 0.9924544736902814,
+      "95% CI low": 0.8669472239530368,
+      "95% CI high": 1.1401200515823922,
+      "P&L after costs (% of premium)": -1.9016248147538584,
+      "NW t": -0.3469136611284023,
+      "win rate %": 49.54128440366973,
+      "worst week (% of index)": -4.10107467677308
+    },
+    "25-delta call | all weeks": {
+      "weeks": 409.0,
+      "strike / forward": 1.0138497730589506,
+      "premium / payoff": 0.8848037875339171,
+      "95% CI low": 0.7172947183904068,
+      "95% CI high": 1.1256959280956664,
+      "P&L after costs (% of premium)": -14.144154552819103,
+      "NW t": -1.33218714864018,
+      "win rate %": 77.01711491442543,
+      "worst week (% of index)": -6.407843475243062
+    },
+    "25-delta call | before curbs": {
+      "weeks": 300.0,
+      "strike / forward": 1.014491782995432,
+      "premium / payoff": 0.8784453834085681,
+      "95% CI low": 0.6956192037905232,
+      "95% CI high": 1.1308004173476294,
+      "P&L after costs (% of premium)": -14.954125060322147,
+      "NW t": -1.23839178500913,
+      "win rate %": 75.66666666666667,
+      "worst week (% of index)": -6.407843475243062
+    },
+    "25-delta call | after curbs": {
+      "weeks": 109.0,
+      "strike / forward": 1.0120827732337725,
+      "premium / payoff": 0.8981308861351297,
+      "95% CI low": 0.5964681934787895,
+      "95% CI high": 1.6550696312991313,
+      "P&L after costs (% of premium)": -12.483681536567834,
+      "NW t": -0.5250184555378713,
+      "win rate %": 80.73394495412845,
+      "worst week (% of index)": -3.8951819999909905
+    },
+    "10-delta call | all weeks": {
+      "weeks": 409.0,
+      "strike / forward": 1.0263078669288341,
+      "premium / payoff": 0.8578402870682477,
+      "95% CI low": 0.6038360258779425,
+      "95% CI high": 1.3373837005664424,
+      "P&L after costs (% of premium)": -17.696677128224586,
+      "NW t": -0.9511697694645883,
+      "win rate %": 89.73105134474328,
+      "worst week (% of index)": -5.234773453653192
+    },
+    "10-delta call | before curbs": {
+      "weeks": 300.0,
+      "strike / forward": 1.0273877205940596,
+      "premium / payoff": 0.9027216675216162,
+      "95% CI low": 0.6152385681383318,
+      "95% CI high": 1.438071252377538,
+      "P&L after costs (% of premium)": -11.892799146313001,
+      "NW t": -0.7243600921591622,
+      "win rate %": 89.33333333333333,
+      "worst week (% of index)": -5.234773453653192
+    },
+    "10-delta call | after curbs": {
+      "weeks": 109.0,
+      "strike / forward": 1.0233357926208733,
+      "premium / payoff": 0.7797449949054057,
+      "95% CI low": 0.4130721317484713,
+      "95% CI high": 2.1585475842367434,
+      "P&L after costs (% of premium)": -29.38839136492022,
+      "NW t": -0.628695641314162,
+      "win rate %": 90.82568807339449,
+      "worst week (% of index)": -2.617286113811871
+    }
+  },
+  "variance_decomposition": [
+    {
+      "horizon": "1 week (weekly expiry)",
+      "implied measure": "ATM implied vol",
+      "observations": 409.0,
+      "implied vol (RMS %)": 17.359943679682676,
+      "realized vol (RMS %)": 17.28513765702119,
+      "implied / realized variance": 1.0086742605828891,
+      "NW t (variance gap)": 0.09884613089476806
+    },
+    {
+      "horizon": "1 week (weekly expiry)",
+      "implied measure": "model-free (all strikes)",
+      "observations": 409.0,
+      "implied vol (RMS %)": 18.3004815233636,
+      "realized vol (RMS %)": 17.28513765702119,
+      "implied / realized variance": 1.1209322104895345,
+      "NW t (variance gap)": 1.3193886652100395
+    },
+    {
+      "horizon": "30 days",
+      "implied measure": "ATM implied vol (surface)",
+      "observations": 1948.0,
+      "implied vol (RMS %)": 17.232981867705785,
+      "realized vol (RMS %)": 17.018506176144655,
+      "implied / realized variance": 1.0253638191359207,
+      "NW t (variance gap)": 0.15896645204103846
+    },
+    {
+      "horizon": "30 days",
+      "implied measure": "India VIX (model-free)",
+      "observations": 1931.0,
+      "implied vol (RMS %)": 18.460775890830185,
+      "realized vol (RMS %)": 17.041198032750582,
+      "implied / realized variance": 1.1735447462753854,
+      "NW t (variance gap)": 1.0211537055330346
+    },
+    {
+      "horizon": "1 week (weekly expiry), excluding Feb-May 2020",
+      "implied measure": "ATM implied vol",
+      "observations": 394.0,
+      "implied vol (RMS %)": 14.913218694451565,
+      "realized vol (RMS %)": 14.22041482658323,
+      "implied / realized variance": 1.0998114639586622,
+      "NW t (variance gap)": 1.7752985215143995
+    },
+    {
+      "horizon": "1 week (weekly expiry), excluding Feb-May 2020",
+      "implied measure": "model-free (all strikes)",
+      "observations": 394.0,
+      "implied vol (RMS %)": 15.846508006877913,
+      "realized vol (RMS %)": 14.22041482658323,
+      "implied / realized variance": 1.2417741585368014,
+      "NW t (variance gap)": 4.113028936921892
+    },
+    {
+      "horizon": "30 days, excluding Feb-May 2020",
+      "implied measure": "ATM implied vol (surface)",
+      "observations": 1871.0,
+      "implied vol (RMS %)": 15.48249502100753,
+      "realized vol (RMS %)": 14.08797075997508,
+      "implied / realized variance": 1.2077721608474772,
+      "NW t (variance gap)": 3.3147487958002806
+    },
+    {
+      "horizon": "30 days, excluding Feb-May 2020",
+      "implied measure": "India VIX (model-free)",
+      "observations": 1854.0,
+      "implied vol (RMS %)": 16.77362816365675,
+      "realized vol (RMS %)": 14.086874403058511,
+      "implied / realized variance": 1.4178318816927973,
+      "NW t (variance gap)": 6.025455120068325
+    }
+  ],
+  "vrp30": {
+    "all": {
+      "vix": 17.071998949806535,
+      "rv": 14.499186167602998,
+      "gap": 2.5728127822035347,
+      "t": 4.06419977632152,
+      "pct_days": 80.3728638011393
+    },
+    "after curbs": {
+      "vix": 14.187076605135395,
+      "rv": 12.329124257425658,
+      "gap": 1.8579523477097364,
+      "t": 2.7872619524673765,
+      "pct_days": 75.20161290322581
+    },
+    "before curbs": {
+      "vix": 18.069156777651052,
+      "rv": 15.249256347009243,
+      "gap": 2.8199004306418094,
+      "t": 3.4479194604320296,
+      "pct_days": 82.1602787456446
+    }
+  },
+  "smile": {
+    "beta": 1.4857550295675976,
+    "t": 18.8336305402998,
+    "r2": 0.5639994952502105,
+    "up": -0.8516555363721059,
+    "down": 1.2846731237841826,
+    "beta_pre": 1.4589147197973076,
+    "beta_post": 1.7062680894090874
+  },
+  "term_skew": {
+    "after curbs": {
+      "ATM IV 7d %": 12.4401,
+      "ATM IV 30d %": 12.692800000000002,
+      "ATM IV 90d %": 12.6556,
+      "30d skew, 95%-105% (vol pts)": 2.914305
+    },
+    "before curbs": {
+      "ATM IV 7d %": 13.971400000000001,
+      "ATM IV 30d %": 14.824699999999998,
+      "ATM IV 90d %": 15.056,
+      "30d skew, 95%-105% (vol pts)": 3.86224
+    },
+    "all": {
+      "ATM IV 7d %": 13.616800000000001,
+      "ATM IV 30d %": 14.0625,
+      "ATM IV 90d %": 13.96995,
+      "30d skew, 95%-105% (vol pts)": 3.64644
+    }
+  }
+}

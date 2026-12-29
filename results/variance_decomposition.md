@@ -1,0 +1,10 @@
+| horizon                                        | implied measure           |   observations |   implied vol (RMS %) |   realized vol (RMS %) |   implied / realized variance |   NW t (variance gap) |
+|:-----------------------------------------------|:--------------------------|---------------:|----------------------:|-----------------------:|------------------------------:|----------------------:|
+| 1 week (weekly expiry)                         | ATM implied vol           |            409 |                 17.36 |                  17.29 |                          1.01 |                  0.10 |
+| 1 week (weekly expiry)                         | model-free (all strikes)  |            409 |                 18.30 |                  17.29 |                          1.12 |                  1.32 |
+| 30 days                                        | ATM implied vol (surface) |           1948 |                 17.23 |                  17.02 |                          1.03 |                  0.16 |
+| 30 days                                        | India VIX (model-free)    |           1931 |                 18.46 |                  17.04 |                          1.17 |                  1.02 |
+| 1 week (weekly expiry), excluding Feb-May 2020 | ATM implied vol           |            394 |                 14.91 |                  14.22 |                          1.10 |                  1.78 |
+| 1 week (weekly expiry), excluding Feb-May 2020 | model-free (all strikes)  |            394 |                 15.85 |                  14.22 |                          1.24 |                  4.11 |
+| 30 days, excluding Feb-May 2020                | ATM implied vol (surface) |           1871 |                 15.48 |                  14.09 |                          1.21 |                  3.31 |
+| 30 days, excluding Feb-May 2020                | India VIX (model-free)    |           1854 |                 16.77 |                  14.09 |                          1.42 |                  6.03 |

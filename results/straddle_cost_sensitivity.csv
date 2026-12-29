@@ -1,0 +1,11 @@
+slippage (% of premium),period,mean P&L (% of premium),mean P&L (% of index),NW t
+0,before curbs,-2.30818,-0.0326556,-0.36191
+0,after curbs,-0.901625,-0.0210768,-0.20496
+0.5,before curbs,-2.80818,-0.0414635,-0.459434
+0.5,after curbs,-1.40162,-0.028392,-0.275972
+1,before curbs,-3.30818,-0.0502714,-0.556899
+1,after curbs,-1.90162,-0.0357072,-0.346914
+2,before curbs,-4.30818,-0.0678871,-0.751603
+2,after curbs,-2.90162,-0.0503375,-0.488574
+5,before curbs,-7.30818,-0.120734,-1.33308
+5,after curbs,-5.90162,-0.0942286,-0.911532
