@@ -15,6 +15,7 @@
 3. **SEBI's November 2024 curbs did not change at-the-money pricing.** Before 20 November 2024 the weekly straddle collected 0.98x its payout; after, 0.99x (difference in weekly P&L: t = 0.1). Far out-of-the-money puts looked much richer after the curbs (2.5x, t = 3.2), but the 109 weeks since contain no crash, so this cannot yet be told apart from luck.
 4. **The surface is tight and nearly arbitrage free.** Raw SVI fits each expiry to a median 0.21 vol points; the arbitrage-free SSVI surface to 0.65. Only 0.3% of SVI smiles have butterfly arbitrage and 1.6% of neighbouring expiries cross (calendar arbitrage). Forwards from put-call parity sit a median 2.1 bp from the futures price. India VIX rebuilt from bhavcopy closing prices tracks NSE's official index with a correlation of 0.997 and a mean absolute error of 0.47 vol points.
 5. **When NIFTY moves, ATM vol moves 1.5 times along the smile.** A sticky-strike smile would give 1 and a local-volatility model about 2 (Derman, 1999). Vol rises 1.28 points for each 1% fall in NIFTY and falls 0.85 points for each 1% rise.
+6. **Turning the put premium into a strategy did not pay.** Selling the next weekly's 10-delta put and buying the put 2% lower every week for 405 weeks won 92% of the time but averaged -0.27% on margin per week (t = -0.4). The short put earned 5.03 points a trade and the protective put cost 5.07, because the further-out put is even more overpriced (the sold puts collected 1.3 times their payout, the hedge puts cost 3.1 times theirs). With 20% of the account as margin, ₹10 lakh became ₹6.3 lakh (-5.7% a year, worst drawdown -54%), while buy-and-hold NIFTY grew it to ₹23.7 lakh.
 
 Every number above comes from code in this repo, run on NSE's own end-of-day files. See [What ran on what data](#what-ran-on-what-data) and [Limitations](#limitations).
 
@@ -153,6 +154,90 @@ The rebuild runs about 0.4 points below the official index. NSE computes India V
 
 ![Term structure and skew](figures/term_skew.png)
 
+### 7. Can you earn the put premium? A put-spread backtest
+
+The findings above say out-of-the-money puts are priced above what they pay. The natural trade is to sell them, with a cheaper put below as a hedge so the loss is capped. `scripts/run_spreads.py` tests that.
+
+**Rule, fixed before looking at results.** At the close of each weekly expiry day, sell the next weekly put whose Black-76 delta is closest to -0.10, and buy the traded put closest to 2% of the forward below it. Hold both to cash settlement at the index close. Strikes are chosen only from that day's closing prices, and only from contracts that traded at least 5 lots.
+
+**Costs.** STT on the sold put (0.05%, 0.0625% from April 2023, 0.1% from October 2024), STT of 0.125% on the intrinsic value of the long put if it is exercised, NSE transaction charges, the SEBI fee, 18% GST on those, stamp duty on the bought put, ₹20 brokerage per order, and slippage of max(0.10 points, 3% of the price) on each leg, since the bhavcopy has no bid or ask.
+
+**Margin and sizing.** A hedged spread blocks roughly its maximum loss (width minus credit) as margin. The account puts 20% of its equity at risk each week, so a full loss costs 20%. Lots are fractional (no rounding to lot size).
+
+![Put spread backtest](figures/put_spread.png)
+
+| strategy                             |   CAGR % |   vol % |   Sharpe |   max drawdown % |   worst period % |   periods |   final value (lakh) |
+|:-------------------------------------|---------:|--------:|---------:|-----------------:|-----------------:|----------:|---------------------:|
+| put spreads, 20% of equity as margin |    -5.66 |   22.14 |    -0.14 |           -53.63 |           -20.09 |       405 |                 6.33 |
+| buy and hold NIFTY 50 (price index)  |    11.61 |   17.24 |     0.73 |           -33.20 |           -14.90 |       405 |                23.70 |
+
+Where each trade's money went (index points per unit, averages over 405 weeks):
+
+| item                                 |   points per trade |
+|:-------------------------------------|-------------------:|
+| short put: premium minus payout      |               5.03 |
+| long put: payout minus premium       |              -5.07 |
+| slippage (both legs)                 |              -0.85 |
+| STT, exchange, SEBI, GST, stamp duty |              -0.03 |
+| net P&L                              |              -0.92 |
+
+**Before and after SEBI's curbs, and with other slippage assumptions:**
+
+| slippage assumption                      | period       |   trades |   mean return on margin % |   NW t |   win rate % |   worst % |
+|:-----------------------------------------|:-------------|---------:|--------------------------:|-------:|-------------:|----------:|
+| no slippage                              | all          |      405 |                     -0.01 |  -0.01 |        92.59 |   -100.43 |
+| no slippage                              | before curbs |      297 |                     -0.50 |  -0.53 |        92.59 |   -100.43 |
+| no slippage                              | after curbs  |      108 |                      1.34 |   1.42 |        92.59 |    -65.42 |
+| base: max(0.10 pts, 3% of price) per leg | all          |      405 |                     -0.27 |  -0.37 |        92.35 |   -100.42 |
+| base: max(0.10 pts, 3% of price) per leg | before curbs |      297 |                     -0.77 |  -0.83 |        92.26 |   -100.42 |
+| base: max(0.10 pts, 3% of price) per leg | after curbs  |      108 |                      1.12 |   1.20 |        92.59 |    -65.49 |
+| double                                   | all          |      405 |                     -0.53 |  -0.72 |        92.10 |   -100.42 |
+| double                                   | before curbs |      297 |                     -1.05 |  -1.12 |        91.92 |   -100.42 |
+| double                                   | after curbs  |      108 |                      0.90 |   0.97 |        92.59 |    -65.56 |
+
+Even with no slippage at all the strategy averaged -0.01% a week. After the curbs it made +1.12% a week (t = 1.2), but those 108 weeks contain no crash.
+
+**Stress periods.** Worst trades, COVID and the June 2024 election, with the worst closing mark along the way:
+
+| entry      | expiry     |   NIFTY move % |   short strike / spot |   result on margin % |   worst daily mark on margin % |
+|:-----------|:-----------|---------------:|----------------------:|---------------------:|-------------------------------:|
+| 2019-05-02 | 2019-05-09 |          -3.61 |                  0.98 |               -78.94 |                         -44.95 |
+| 2020-02-20 | 2020-02-27 |          -3.70 |                  0.98 |               -65.99 |                         -41.03 |
+| 2020-02-27 | 2020-03-05 |          -3.13 |                  0.96 |                 4.15 |                         -32.23 |
+| 2020-03-05 | 2020-03-12 |         -14.90 |                  0.95 |              -100.42 |                         -53.94 |
+| 2020-03-26 | 2020-04-01 |          -4.49 |                  0.80 |                 7.42 |                           0.00 |
+| 2020-04-01 | 2020-04-09 |          10.40 |                  0.89 |                 6.67 |                          -1.42 |
+| 2020-04-09 | 2020-04-16 |          -1.31 |                  0.90 |                 5.74 |                           0.00 |
+| 2020-09-17 | 2020-09-24 |          -6.17 |                  0.96 |               -97.70 |                          -7.30 |
+| 2022-06-09 | 2022-06-16 |          -6.78 |                  0.96 |              -100.07 |                         -49.16 |
+| 2023-10-19 | 2023-10-26 |          -3.91 |                  0.98 |               -85.36 |                         -22.62 |
+| 2024-05-30 | 2024-06-06 |           1.48 |                  0.93 |                 8.94 |                          -0.38 |
+| 2024-06-06 | 2024-06-13 |           2.53 |                  0.96 |                 3.87 |                           0.00 |
+| 2024-09-26 | 2024-10-03 |          -3.68 |                  0.98 |               -69.11 |                          -3.48 |
+
+The week of 5 March 2020 lost the full margin. Across the 6 COVID-period trades the losses added up to -142% of one week's margin. The June 2024 election week was fine: high implied vol pushed the 10-delta strike 7% below the index, and NIFTY recovered by expiry. The deepest mark-to-market loss before any expiry was -64% of margin, so holding to expiry did not hide larger interim losses.
+
+**Weeks the rule could not trade.** 5 of 410 weeks had no put near 10 delta, or no traded hedge strike: 2020-03-12 (NIFTY -13.8% to expiry), 2020-03-19 (NIFTY +4.6% to expiry), 2022-02-24 (NIFTY +1.5% to expiry), 2023-06-22 (NIFTY +1.1% to expiry), 2026-03-02 (NIFTY -2.4% to expiry). On 12 March 2020 NSE had not yet listed strikes far enough below the crashed index. A trader who forced a spread on that week would very likely have lost the full margin, so the results above flatter the strategy slightly.
+
+**Other deltas, widths and a monthly version.** Reported as a robustness check, not a search for the best. With 12 variants tried, the best (monthly, 20-delta short, 1% wide, +7.0% a month, t = 1.1) is well within what chance alone would produce.
+
+| primary   | strategy                         |   trades |   credit (pts) |   width (pts) |   slippage (pts) |   mean return on margin % |   NW t |   win rate % |   full losses % |   worst % |
+|:----------|:---------------------------------|---------:|---------------:|--------------:|-----------------:|--------------------------:|-------:|-------------:|----------------:|----------:|
+|           | weekly, 10-delta short, 1% wide  |      405 |           8.05 |        184.81 |             0.97 |                     -1.33 |  -1.22 |        92.10 |            3.95 |   -101.26 |
+| yes       | weekly, 10-delta short, 2% wide  |      405 |          12.26 |        370.12 |             0.85 |                     -0.27 |  -0.37 |        92.35 |            0.74 |   -100.42 |
+|           | weekly, 10-delta short, 4% wide  |      405 |          15.66 |        737.90 |             0.76 |                      0.17 |   0.38 |        92.59 |            0.25 |   -100.18 |
+|           | weekly, 20-delta short, 1% wide  |      407 |          19.21 |        185.38 |             2.06 |                     -0.94 |  -0.58 |        83.78 |            7.62 |   -101.69 |
+|           | weekly, 20-delta short, 2% wide  |      407 |          29.17 |        370.27 |             1.77 |                     -0.44 |  -0.34 |        84.52 |            4.67 |   -100.59 |
+|           | weekly, 20-delta short, 4% wide  |      407 |          36.64 |        740.05 |             1.56 |                      0.24 |   0.32 |        85.01 |            0.74 |   -100.26 |
+|           | monthly, 10-delta short, 1% wide |       89 |           9.66 |        183.15 |             2.38 |                      0.64 |   0.28 |        94.38 |            4.49 |   -102.73 |
+|           | monthly, 10-delta short, 2% wide |       89 |          18.54 |        362.36 |             2.12 |                      0.70 |   0.31 |        94.38 |            4.49 |   -101.29 |
+|           | monthly, 10-delta short, 4% wide |       88 |          27.69 |        708.52 |             1.87 |                      0.21 |   0.11 |        95.45 |            2.27 |   -100.50 |
+|           | monthly, 20-delta short, 1% wide |       91 |          22.61 |        180.22 |             5.37 |                      7.04 |   1.07 |        85.71 |            8.79 |   -103.31 |
+|           | monthly, 20-delta short, 2% wide |       91 |          41.27 |        365.38 |             4.83 |                      2.40 |   0.79 |        87.91 |            6.59 |   -101.59 |
+|           | monthly, 20-delta short, 4% wide |       92 |          65.23 |        722.83 |             4.18 |                      2.83 |   1.17 |        89.13 |            4.35 |   -100.61 |
+
+**What this means.** The put premium in finding 2 is real, but the same premium is in the put you buy as a hedge, and slippage takes the rest. Selling naked puts keeps more of the premium but brings back the crash risk that the hedge removes.
+
 ## Limitations
 
 - **Closing prices, not quotes.** The bhavcopy has no bid or ask. Trades are assumed to happen at the closing price (last half-hour VWAP) plus a slippage charge. ATM weekly options are among the most liquid contracts in the world, so this is reasonable there; it is weaker for 10-delta options.
@@ -165,10 +250,11 @@ The rebuild runs about 0.4 points below the official index. NSE computes India V
 
 ```bash
 pip install -r requirements.txt
-make test        # 17 tests, including a synthetic end-to-end day
+make test        # 22 tests, including a synthetic end-to-end day
 make data        # NSE bhavcopies 2019 on (about 10 minutes), NIFTY and India VIX closes
 make surfaces    # every daily surface (about 15 minutes on 4 cores)
 make studies     # all tables in results/
+make spreads     # put-spread backtest (results/put_spread_*.md, figures/put_spread.png)
 make figures headline
 make paper       # research note PDF (needs pandoc and LibreOffice)
 ```
@@ -186,6 +272,7 @@ src/smirk/
   vix.py          model-free variance and 30-day interpolation (India VIX rebuild)
   surface.py      one trading day: cleaning, fits, term structure, skew
   strategies.py   weekly option legs, Indian costs, forward realized variance
+  spreads.py      put-spread backtest: strike selection, costs, margin, account simulation
   stats.py        Newey-West, HAC regression, block bootstrap
 scripts/          download, build surfaces, run studies, figures
 results/          every table quoted above (csv + md) and key_numbers.json

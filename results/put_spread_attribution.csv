@@ -1,0 +1,6 @@
+item,points per trade
+short put: premium minus payout,5.0311
+long put: payout minus premium,-5.07136
+slippage (both legs),-0.846586
+"STT, exchange, SEBI, GST, stamp duty",-0.033279
+net P&L,-0.920121

@@ -1,0 +1,107 @@
+{
+  "primary": {
+    "strategy": "weekly, 10-delta short, 2% wide",
+    "trades": 405,
+    "credit (pts)": 12.25785802469136,
+    "width (pts)": 370.12345679012344,
+    "slippage (pts)": 0.8465864197530863,
+    "mean return on margin %": -0.26847117444254787,
+    "NW t": -0.3657806389011676,
+    "win rate %": 92.34567901234568,
+    "full losses %": 0.7407407407407408,
+    "worst %": -100.42376183018558
+  },
+  "primary_pre": {
+    "strategy": "pre",
+    "trades": 297,
+    "credit (pts)": 11.065619528619528,
+    "width (pts)": 328.2828282828283,
+    "slippage (pts)": 0.7907777777777777,
+    "mean return on margin %": -0.7733211836988654,
+    "NW t": -0.8294869593723627,
+    "win rate %": 92.25589225589226,
+    "full losses %": 1.0101010101010102,
+    "worst %": -100.42376183018558
+  },
+  "primary_post": {
+    "strategy": "post",
+    "trades": 108,
+    "credit (pts)": 15.536513888888893,
+    "width (pts)": 485.18518518518516,
+    "slippage (pts)": 1.000060185185185,
+    "mean return on margin %": 1.1198663510123257,
+    "NW t": 1.1954238900228706,
+    "win rate %": 92.5925925925926,
+    "full losses %": 0.0,
+    "worst %": -65.48843469939143
+  },
+  "attribution": {
+    "short put: premium minus payout": 5.031102430555555,
+    "long put: payout minus premium": -5.071358024691358,
+    "slippage (both legs)": -0.8465864197530863,
+    "STT, exchange, SEBI, GST, stamp duty": -0.033278971133827155,
+    "net P&L": -0.9201209850227158
+  },
+  "no_slippage_mean_ret": -0.007895022628743623,
+  "account": {
+    "CAGR %": -5.66170970219625,
+    "vol %": 22.142454404009733,
+    "Sharpe": -0.14096236513593446,
+    "max drawdown %": -53.62830825769718,
+    "worst period %": -20.090247169691423,
+    "periods": 405
+  },
+  "buy_hold": {
+    "CAGR %": 11.614123232997486,
+    "vol %": 17.240728555903555,
+    "Sharpe": 0.7252667451319581,
+    "max drawdown %": -33.19736307970135,
+    "worst period %": -14.897946662303674,
+    "periods": 405
+  },
+  "risk_frac": 0.2,
+  "account_final_lakh": 6.327705166914589,
+  "buy_hold_final_lakh": 23.69726521055384,
+  "covid_trades": 6,
+  "covid_sum_ret_margin": -142.43543781463103,
+  "covid_worst": -100.42376183018558,
+  "june2024_ret_margin": 8.937902926247931,
+  "worst_mark_pct_margin": -64.37318102091406,
+  "pct_trades_marked_below_minus50": 1.2345679012345678,
+  "grid_best": "monthly, 20-delta short, 1% wide",
+  "grid_best_ret": 7.040996988391565,
+  "grid_best_t": 1.0676633811051877,
+  "grid_size": 12,
+  "skipped_weeks": [
+    "2020-03-12",
+    "2020-03-19",
+    "2022-02-24",
+    "2023-06-22",
+    "2026-03-02"
+  ],
+  "cycles": 410,
+  "skipped": [
+    {
+      "entry": "2020-03-12",
+      "nifty_move_pct": -13.833987385739398
+    },
+    {
+      "entry": "2020-03-19",
+      "nifty_move_pct": 4.5743604797718
+    },
+    {
+      "entry": "2022-02-24",
+      "nifty_move_pct": 1.5392746957684222
+    },
+    {
+      "entry": "2023-06-22",
+      "nifty_move_pct": 1.0699852666977483
+    },
+    {
+      "entry": "2026-03-02",
+      "nifty_move_pct": -2.429449516221438
+    }
+  ],
+  "first": "2019-02-14",
+  "last": "2026-12-22"
+}
