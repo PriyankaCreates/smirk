@@ -1,21 +1,41 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "smirk"
+name = "smirkvol"
 version = "0.1.0"
-description = "NIFTY 50 options implied volatility surfaces from NSE bhavcopies: arbitrage-free SVI and SSVI fits, an India VIX rebuild, and what SEBI's 2024 rules did to weekly option pricing."
-readme = "README.md"
-license = { text = "MIT" }
+description = "Implied volatility surfaces for NSE index options from NSE's own end-of-day bhavcopies: download, clean, Black-76 implied vols, SVI and SSVI fits, and a VIX-style variance."
+readme = "PYPI.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Priyanka" }]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.11", "matplotlib>=3.8", "pyarrow>=14", "requests>=2.31", "tabulate>=0.9"]
+keywords = ["nse", "nifty", "options", "implied volatility", "volatility surface", "svi", "bhavcopy", "india vix", "quant"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Intended Audience :: Science/Research",
+  "Programming Language :: Python :: 3",
+  "Topic :: Office/Business :: Financial :: Investment",
+  "Typing :: Typed",
+]
+dependencies = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.11", "requests>=2.31"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+research = ["matplotlib>=3.8", "pyarrow>=14", "tabulate>=0.9"]
+dev = ["pytest>=8", "build>=1.2", "twine>=5"]
+
+[project.urls]
+Homepage = "https://github.com/PriyankaCreates/smirk"
+Source = "https://github.com/PriyankaCreates/smirk"
+Issues = "https://github.com/PriyankaCreates/smirk/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+smirkvol = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

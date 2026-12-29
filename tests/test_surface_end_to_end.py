@@ -2,9 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from smirk.black import black76
-from smirk.surface import RATE, build_day
-from smirk.svi import svi_w
+from smirkvol.black import black76
+from smirkvol.surface import RATE, build_day
+from smirkvol.svi import svi_w
 
 
 def synthetic_day(spot=22000.0, date="2025-03-03"):

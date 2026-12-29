@@ -16,3 +16,11 @@ jobs:
         run: pip install -r requirements-lock.txt
       - name: Unit tests and a synthetic end-to-end day
         run: python -m pytest -q
+      - name: Build the package and install it in a clean environment
+        run: |
+          pip install build twine
+          python -m build
+          twine check dist/*
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp && /tmp/clean/bin/python -c "import smirkvol; print(smirkvol.__version__, smirkvol.bhavcopy_url('2025-06-16'))"

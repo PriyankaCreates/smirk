@@ -16,10 +16,10 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT, data_dir
-from smirk.data import load_fo, load_index
-from smirk.spreads import Slippage, SpreadSpec, mark_to_market, monthly_cycle, perf, select_spreads, settle, simulate
-from smirk.stats import max_drawdown, nw_tstat
-from smirk.strategies import weekly_cycle
+from smirkvol.data import load_fo, load_index
+from smirkvol.spreads import Slippage, SpreadSpec, mark_to_market, monthly_cycle, perf, select_spreads, settle, simulate
+from smirkvol.stats import max_drawdown, nw_tstat
+from smirkvol.strategies import weekly_cycle
 
 warnings.filterwarnings("ignore")
 RES = ROOT / "results"

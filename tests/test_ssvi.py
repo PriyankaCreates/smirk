@@ -1,7 +1,7 @@
 import numpy as np
 
-from smirk.ssvi import _unpack, fit_ssvi, ssvi_w
-from smirk.svi import butterfly_g
+from smirkvol.ssvi import _unpack, fit_ssvi, ssvi_w
+from smirkvol.svi import butterfly_g
 
 
 def _derivs(k, theta, rho, eta, gamma, h=1e-4):

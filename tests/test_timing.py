@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from smirk.timing import expanding_rank, signal_mask
+from smirkvol.timing import expanding_rank, signal_mask
 
 
 def test_rank_uses_only_earlier_days():

@@ -20,8 +20,8 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import pandas as pd
 
 from _common import ROOT, data_dir
-from smirk.data import load_fo, load_index
-from smirk.surface import build_day
+from smirkvol.data import load_fo, load_index
+from smirkvol.surface import build_day
 
 _FO = None
 _SPOT = None

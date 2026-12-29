@@ -315,10 +315,30 @@ make paper       # research note PDF (needs pandoc and LibreOffice)
 
 Data is cached in `data/` (or `$SMIRK_DATA_DIR`) and is not committed. `requirements-lock.txt` pins the versions used for the committed results.
 
+## Use it as a library
+
+The download, cleaning and fitting code is packaged as `smirkvol` (the name `smirk` was taken on PyPI). It downloads NSE's files on your machine; no NSE data ships with it.
+
+```bash
+pip install smirkvol          # once it is on PyPI; until then: pip install git+https://github.com/PriyankaCreates/smirk
+```
+
+```python
+import smirkvol as sv
+
+day = sv.fetch_bhavcopy("2025-06-16", symbols=["NIFTY"])   # both NSE file layouts, one tidy table
+spot = float(day["underlying"].dropna().iloc[0])
+surface = sv.build_day(day, spot)                           # forwards, cleaning, IVs, SVI, SSVI, VIX-style vol
+print(surface["day"]["atm_iv_30d"], surface["day"]["vix_replica"])
+```
+
+`fetch_range(start, end, symbols=None)` downloads every underlying over a date range. The research scripts in `scripts/` use the same package.
+
 ## Repo layout
 
 ```
-src/smirk/
+src/smirkvol/
+  nse.py          download and parse NSE F&O bhavcopies (legacy and UDiFF layouts)
   black.py        Black-76 prices, deltas and a vectorised implied-vol solver
   forward.py      forwards and discount factors from put-call parity
   svi.py          raw SVI fit, butterfly and calendar arbitrage checks

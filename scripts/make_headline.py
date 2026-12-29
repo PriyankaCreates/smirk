@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT
-from smirk.plots import SERIES, TEXT, TEXT2, mark_events, save
+from smirkvol.plots import SERIES, TEXT, TEXT2, mark_events, save
 
 RES = ROOT / "results"
 ORDER = ["10-delta put", "25-delta put", "ATM straddle", "25-delta call", "10-delta call"]
