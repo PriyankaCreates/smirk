@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from smirk.spreads import Slippage, SpreadSpec, mark_to_market, settle, simulate
+from smirkvol.spreads import Slippage, SpreadSpec, mark_to_market, settle, simulate
 
 
 def one_trade(ST, short_px=12.0, long_px=4.0, short_k=21500.0, long_k=21100.0, S0=22000.0):

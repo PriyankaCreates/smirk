@@ -1,6 +1,6 @@
 import numpy as np
 
-from smirk.black import black76, implied_vol
+from smirkvol.black import black76, implied_vol
 
 
 def test_iv_round_trip():

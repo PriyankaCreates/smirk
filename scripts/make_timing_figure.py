@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT
-from smirk.plots import SERIES, TEXT, TEXT2, save
+from smirkvol.plots import SERIES, TEXT, TEXT2, save
 
 RES = ROOT / "results"
 

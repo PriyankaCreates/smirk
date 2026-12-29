@@ -1,10 +1,10 @@
 import numpy as np
 import pandas as pd
 
-from smirk.black import black76
-from smirk.stats import newey_west_se
-from smirk.strategies import statutory_cost, straddle_pnl
-from smirk.surface import remove_static_arbitrage
+from smirkvol.black import black76
+from smirkvol.stats import newey_west_se
+from smirkvol.strategies import statutory_cost, straddle_pnl
+from smirkvol.surface import remove_static_arbitrage
 
 
 def test_static_arbitrage_cleaning_removes_bad_quote_only():

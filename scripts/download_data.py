@@ -13,81 +13,21 @@ from Yahoo Finance and are saved next to them.
 from __future__ import annotations
 
 import argparse
-import io
 import time
-import zipfile
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
 import pandas as pd
 import requests
 
 from _common import data_dir
+from smirkvol.nse import COLUMNS, fetch_range
 
-UA = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"}
-UDIFF_START = pd.Timestamp("2024-07-08")
-COLS = ["date", "expiry", "strike", "kind", "open", "high", "low", "close", "settle", "contracts", "oi", "underlying"]
-
-
-def bhav_url(d: pd.Timestamp) -> str:
-    if d >= UDIFF_START:
-        return f"https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_{d:%Y%m%d}_F_0000.csv.zip"
-    mon = d.strftime("%b").upper()
-    return f"https://archives.nseindia.com/content/historical/DERIVATIVES/{d:%Y}/{mon}/fo{d:%d}{mon}{d:%Y}bhav.csv.zip"
-
-
-def parse_legacy(raw: pd.DataFrame) -> pd.DataFrame:
-    raw = raw[(raw["SYMBOL"] == "NIFTY") & raw["INSTRUMENT"].isin(["OPTIDX", "FUTIDX"])]
-    out = pd.DataFrame({
-        "date": pd.to_datetime(raw["TIMESTAMP"], format="%d-%b-%Y"),
-        "expiry": pd.to_datetime(raw["EXPIRY_DT"], format="%d-%b-%Y"),
-        "strike": raw["STRIKE_PR"].astype(float),
-        "kind": raw["OPTION_TYP"].replace({"XX": "FUT"}),
-        "open": raw["OPEN"], "high": raw["HIGH"], "low": raw["LOW"],
-        "close": raw["CLOSE"], "settle": raw["SETTLE_PR"],
-        "contracts": raw["CONTRACTS"], "oi": raw["OPEN_INT"], "underlying": float("nan"),
-    })
-    return out
-
-
-def parse_udiff(raw: pd.DataFrame) -> pd.DataFrame:
-    raw = raw[(raw["TckrSymb"] == "NIFTY") & raw["FinInstrmTp"].isin(["IDO", "IDF"])]
-    kind = raw["OptnTp"].where(raw["FinInstrmTp"] == "IDO", "FUT")
-    out = pd.DataFrame({
-        "date": pd.to_datetime(raw["TradDt"]),
-        "expiry": pd.to_datetime(raw["XpryDt"]),
-        "strike": raw["StrkPric"].fillna(0).astype(float),
-        "kind": kind,
-        "open": raw["OpnPric"], "high": raw["HghPric"], "low": raw["LwPric"],
-        "close": raw["ClsPric"], "settle": raw["SttlmPric"],
-        "contracts": raw["TtlTradgVol"], "oi": raw["OpnIntrst"], "underlying": raw["UndrlygPric"],
-    })
-    return out
-
-
-def fetch_day(d: pd.Timestamp, session: requests.Session, tries: int = 4) -> pd.DataFrame | None:
-    url = bhav_url(d)
-    for k in range(tries):
-        try:
-            r = session.get(url, headers=UA, timeout=40)
-            if r.status_code == 404:
-                return None
-            r.raise_for_status()
-            with zipfile.ZipFile(io.BytesIO(r.content)) as z:
-                raw = pd.read_csv(z.open(z.namelist()[0]), low_memory=False)
-            raw.columns = [c.strip() for c in raw.columns]
-            df = parse_udiff(raw) if d >= UDIFF_START else parse_legacy(raw)
-            return df[COLS]
-        except Exception:  # network hiccup or a truncated file: back off and retry
-            time.sleep(2 + 3 * k)
-    print(f"  gave up on {d:%Y-%m-%d}")
-    return None
+UA = {"User-Agent": "Mozilla/5.0"}
 
 
 def yahoo_daily(symbol: str, start: str) -> pd.Series:
     t0 = int(pd.Timestamp(start).timestamp())
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?period1={t0}&period2={int(time.time())}&interval=1d"
-    js = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=40).json()["chart"]["result"][0]
+    js = requests.get(url, headers=UA, timeout=40).json()["chart"]["result"][0]
     idx = pd.to_datetime(js["timestamp"], unit="s", utc=True).tz_convert("Asia/Kolkata").normalize().tz_localize(None)
     s = pd.Series(js["indicators"]["quote"][0]["close"], index=idx, name=symbol).dropna()
     s = s[~s.index.duplicated(keep="last")]
@@ -115,18 +55,16 @@ def main() -> None:
     days = nifty.index
     if a.end:
         days = days[days <= pd.Timestamp(a.end)]
-    session = requests.Session()
     for year in sorted(set(days.year)):
         path = out / f"nifty_fo_{year}.parquet"
         yd = days[days.year == year]
-        have = pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=COLS)
+        have = pd.read_parquet(path) if path.exists() else pd.DataFrame(columns=COLUMNS)
         todo = [d for d in yd if d not in set(pd.to_datetime(have["date"]).unique())]
         if not todo:
             continue
         print(f"{year}: fetching {len(todo)} days")
-        with ThreadPoolExecutor(a.workers) as ex:
-            got = [g for g in ex.map(lambda d: fetch_day(d, session), todo) if g is not None]
-        df = pd.concat([have] + got, ignore_index=True) if got else have
+        got = fetch_range(None, None, symbols=["NIFTY"], workers=a.workers, days=todo)
+        df = pd.concat([have, got], ignore_index=True) if len(got) else have
         df = df.drop_duplicates(["date", "expiry", "strike", "kind"]).sort_values(["date", "expiry", "kind", "strike"])
         df.to_parquet(path, index=False)
         print(f"{year}: {df['date'].nunique()} days saved")

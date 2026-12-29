@@ -75,7 +75,8 @@ def remove_static_arbitrage(q: pd.DataFrame, F: float, D: float, tick_tol: float
 
 
 def build_day(day: pd.DataFrame, spot: float, kgrid_n: int = 81) -> dict:
-    """Build the surface for one day. ``day`` holds that day's NIFTY rows."""
+    """Build the surface for one day. ``day`` holds one trading day of one underlying, as returned by
+    :func:`smirkvol.fetch_bhavcopy` (options and futures rows), and ``spot`` is that day's index close."""
     date = day["date"].iloc[0]
     day = day.copy()
     day["dte"] = (day["expiry"] - date).dt.days

@@ -13,10 +13,10 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT, data_dir
-from smirk.data import load_fo, load_index
-from smirk.stats import block_bootstrap_ratio, max_drawdown, newey_west_se, nw_tstat, ols_nw
-from smirk.strategies import forward_realized_variance, straddle_pnl, straddle_trades, weekly_cycle, weekly_wing_trades
-from smirk.vix import interpolate_30d
+from smirkvol.data import load_fo, load_index
+from smirkvol.stats import block_bootstrap_ratio, max_drawdown, newey_west_se, nw_tstat, ols_nw
+from smirkvol.strategies import forward_realized_variance, straddle_pnl, straddle_trades, weekly_cycle, weekly_wing_trades
+from smirkvol.vix import interpolate_30d
 
 warnings.filterwarnings("ignore")
 RES = ROOT / "results"

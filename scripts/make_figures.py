@@ -6,8 +6,8 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 from _common import ROOT, data_dir
-from smirk.plots import GRID, SERIES, TEXT, TEXT2, mark_events, save, title
-from smirk.svi import svi_w
+from smirkvol.plots import GRID, SERIES, TEXT, TEXT2, mark_events, save, title
+from smirkvol.svi import svi_w
 
 RES, FIG = ROOT / "results", ROOT / "figures"
 CURBS = pd.Timestamp("2024-11-20")
@@ -101,7 +101,7 @@ def variance_figure():
 
 
 def smile_dynamics_figure(daily, spot):
-    from smirk.stats import ols_nw
+    from smirkvol.stats import ols_nw
     d = daily.set_index("date").sort_index()
     ret = np.log(spot).diff().reindex(d.index)
     j = pd.DataFrame({"dv": d["atm_iv_30d"].diff() * 100, "pred": d["atm_slope30"].shift(1) * ret * 100}).dropna()

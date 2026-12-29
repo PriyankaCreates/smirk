@@ -1,6 +1,6 @@
 import numpy as np
 
-from smirk.svi import butterfly_violation, calendar_violation, fit_svi, svi_w
+from smirkvol.svi import butterfly_violation, calendar_violation, fit_svi, svi_w
 
 
 def test_fit_recovers_known_smile():

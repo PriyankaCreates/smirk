@@ -17,10 +17,10 @@ import numpy as np
 import pandas as pd
 
 from _common import ROOT, data_dir
-from smirk.data import load_index
-from smirk.spreads import perf, simulate
-from smirk.stats import max_drawdown, nw_tstat
-from smirk.timing import expanding_rank, signal_mask
+from smirkvol.data import load_index
+from smirkvol.spreads import perf, simulate
+from smirkvol.stats import max_drawdown, nw_tstat
+from smirkvol.timing import expanding_rank, signal_mask
 
 warnings.filterwarnings("ignore")
 RES = ROOT / "results"

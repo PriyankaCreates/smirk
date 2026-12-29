@@ -1,7 +1,7 @@
 import numpy as np
 
-from smirk.black import black76
-from smirk.vix import interpolate_30d, model_free_variance
+from smirkvol.black import black76
+from smirkvol.vix import interpolate_30d, model_free_variance
 
 
 def test_model_free_variance_recovers_flat_vol():

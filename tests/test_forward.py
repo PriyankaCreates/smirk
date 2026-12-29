@@ -1,8 +1,8 @@
 import numpy as np
 import pandas as pd
 
-from smirk.black import black76
-from smirk.forward import implied_forward, parity_pairs
+from smirkvol.black import black76
+from smirkvol.forward import implied_forward, parity_pairs
 
 
 def chain(F, T, D, sig=0.15):

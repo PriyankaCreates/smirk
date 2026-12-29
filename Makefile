@@ -1,6 +1,6 @@
 PY ?= python3
 
-.PHONY: install test data surfaces studies spreads figures headline paper all
+.PHONY: package install test data surfaces studies spreads figures headline paper all
 
 install:
 	$(PY) -m pip install -r requirements.txt
@@ -28,6 +28,9 @@ figures:
 
 headline:
 	$(PY) scripts/make_headline.py
+
+package:           ## build the smirkvol wheel and check it
+	$(PY) -m build && $(PY) -m twine check dist/*
 
 paper:             ## research note -> paper/research_note.pdf (needs pandoc + LibreOffice)
 	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
