@@ -20,6 +20,8 @@ studies:           ## fit quality, India VIX rebuild, weekly straddle, 30-day VR
 spreads:           ## put-spread backtest with NSE costs, slippage and margin
 	$(PY) scripts/run_spreads.py
 	$(PY) scripts/make_spread_figure.py
+	$(PY) scripts/run_timing.py
+	$(PY) scripts/make_timing_figure.py
 
 figures:
 	$(PY) scripts/make_figures.py

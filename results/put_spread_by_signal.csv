@@ -1,0 +1,7 @@
+signal,level vs own history,weeks,mean per trade %,NW t,full losses,mean credit (pts),mean width (pts)
+India VIX,low third,176,-1.45294,-1.34775,0,12.0112,426.136
+India VIX,middle third,114,0.468413,0.304564,2,14.3536,381.579
+India VIX,top third,63,1.48253,0.874205,1,13.6746,305.556
+skew,low third,193,-0.319457,-0.311646,1,12.4477,409.067
+skew,middle third,98,-0.423107,-0.308213,0,13.6345,382.653
+skew,top third,63,-0.0243444,-0.0110252,2,14.0557,342.857

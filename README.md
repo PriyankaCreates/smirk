@@ -16,6 +16,7 @@
 4. **The surface is tight and nearly arbitrage free.** Raw SVI fits each expiry to a median 0.21 vol points; the arbitrage-free SSVI surface to 0.65. Only 0.3% of SVI smiles have butterfly arbitrage and 1.6% of neighbouring expiries cross (calendar arbitrage). Forwards from put-call parity sit a median 2.1 bp from the futures price. India VIX rebuilt from bhavcopy closing prices tracks NSE's official index with a correlation of 0.997 and a mean absolute error of 0.47 vol points.
 5. **When NIFTY moves, ATM vol moves 1.5 times along the smile.** A sticky-strike smile would give 1 and a local-volatility model about 2 (Derman, 1999). Vol rises 1.28 points for each 1% fall in NIFTY and falls 0.85 points for each 1% rise.
 6. **Turning the put premium into a strategy did not pay.** Selling the next weekly's 10-delta put and buying the put 2% lower every week for 405 weeks won 92% of the time but averaged -0.27% on margin per week (t = -0.4). The short put earned 5.03 points a trade and the protective put cost 5.07, because the further-out put is even more overpriced (the sold puts collected 1.3 times their payout, the hedge puts cost 3.1 times theirs). With 20% of the account as margin, ₹10 lakh became ₹6.3 lakh (-5.7% a year, worst drawdown -54%), while buy-and-hold NIFTY grew it to ₹23.7 lakh.
+7. **Timing the spreads with India VIX or the skew did not create an edge either.** Trading only when India VIX was in the top third of its own history (63 of 354 weeks) averaged +1.48% on margin per trade (t = 0.9) and turned ₹10 lakh into ₹11.6 lakh from 2020-02 to 2026-12, against ₹6.5 lakh always on. Skew alone (₹9.4 lakh) and both together (₹9.3 lakh) did no better, none of the 9 rules beats always-on by a significant margin, and every rule was in the market for the March 2020 crash week. Buy-and-hold NIFTY earned 11.4% a year over the same weeks.
 
 Every number above comes from code in this repo, run on NSE's own end-of-day files. See [What ran on what data](#what-ran-on-what-data) and [Limitations](#limitations).
 
@@ -238,6 +239,59 @@ The week of 5 March 2020 lost the full margin. Across the 6 COVID-period trades 
 
 **What this means.** The put premium in finding 2 is real, but the same premium is in the put you buy as a hedge, and slippage takes the rest. Selling naked puts keeps more of the premium but brings back the crash risk that the hedge removes.
 
+### 8. Timing the put spreads with India VIX and the skew
+
+Selling insurance should pay best when insurance is expensive. `scripts/run_timing.py` trades the same weekly spreads only when India VIX, the 30-day 95%-105% skew from the fitted surfaces, or both are high.
+
+**No look-ahead.** "High" means at or above a percentile of the signal's own history up to that day (an expanding window that needs at least 250 earlier trading days, so the test starts in 2020-02). The main threshold, the top third, was fixed before looking at results; the top half and top fifth are shown to check sensitivity. Weeks sat out earn nothing. Same trades, costs, slippage and 20% margin as section 7.
+
+![Timed put spreads](figures/put_spread_timing.png)
+
+| primary   | rule                          |   weeks traded |   % of weeks |   mean per trade % |   NW t |   win rate % |   full losses |   CAGR % |   max drawdown % |   final value (lakh) |   vs always on, t |
+|:----------|:------------------------------|---------------:|-------------:|-------------------:|-------:|-------------:|--------------:|---------:|-----------------:|---------------------:|------------------:|
+|           | always on                     |            354 |       100.00 |              -0.30 |  -0.37 |        92.37 |             3 |    -6.02 |           -50.63 |                 6.53 |            nan    |
+|           | India VIX in top 50%          |            126 |        35.59 |              -0.33 |  -0.23 |        92.06 |             3 |    -2.69 |           -39.21 |                 8.29 |              0.31 |
+|           | skew in top 50%               |            107 |        30.23 |               0.39 |   0.25 |        94.39 |             2 |     0.11 |           -28.28 |                10.08 |              0.64 |
+|           | India VIX and skew in top 50% |             74 |        20.90 |               0.70 |   0.37 |        94.59 |             2 |     0.69 |           -28.28 |                10.48 |              0.64 |
+| yes       | India VIX in top 33%          |             63 |        17.80 |               1.48 |   0.87 |        93.65 |             1 |     2.23 |           -20.09 |                11.64 |              0.78 |
+| yes       | skew in top 33%               |             63 |        17.80 |              -0.02 |  -0.01 |        93.65 |             2 |    -0.86 |           -30.67 |                 9.43 |              0.43 |
+| yes       | India VIX and skew in top 33% |             32 |         9.04 |              -0.66 |  -0.21 |        90.62 |             1 |    -1.06 |           -20.09 |                 9.29 |              0.33 |
+|           | India VIX in top 20%          |             26 |         7.34 |               0.37 |   0.10 |        92.31 |             1 |    -0.12 |           -20.09 |                 9.92 |              0.44 |
+|           | skew in top 20%               |             36 |        10.17 |              -3.22 |  -0.84 |        88.89 |             2 |    -4.07 |           -36.31 |                 7.52 |             -0.05 |
+|           | India VIX and skew in top 20% |             13 |         3.67 |              -4.63 |  -0.66 |        84.62 |             1 |    -2.10 |           -20.09 |                 8.64 |              0.17 |
+
+*vs always on, t: Newey-West t-statistic of the weekly difference from trading every week.*
+
+**What the signals sort.** Returns per trade by where each signal stood against its own history:
+
+| signal    | level vs own history   |   weeks |   mean per trade % |   NW t |   full losses |   mean credit (pts) |   mean width (pts) |
+|:----------|:-----------------------|--------:|-------------------:|-------:|--------------:|--------------------:|-------------------:|
+| India VIX | low third              |     176 |              -1.45 |  -1.35 |             0 |               12.01 |             426.14 |
+| India VIX | middle third           |     114 |               0.47 |   0.30 |             2 |               14.35 |             381.58 |
+| India VIX | top third              |      63 |               1.48 |   0.87 |             1 |               13.67 |             305.56 |
+| skew      | low third              |     193 |              -0.32 |  -0.31 |             1 |               12.45 |             409.07 |
+| skew      | middle third           |      98 |              -0.42 |  -0.31 |             0 |               13.63 |             382.65 |
+| skew      | top third              |      63 |              -0.02 |  -0.01 |             2 |               14.06 |             342.86 |
+
+Spreads sold when India VIX was low lost 1.45% per trade and those sold when it was high made money, which is the expected direction, but none of the thirds is statistically different from zero. The skew sorts nothing.
+
+**Stress weeks.** The eight worst weeks of the always-on version, and whether each rule was trading:
+
+| entry      |   result on margin % |   India VIX |   VIX rank |   skew (vol pts) |   skew rank | India VIX rule   | skew rule   | India VIX and skew rule   |
+|:-----------|---------------------:|------------:|-----------:|-----------------:|------------:|:-----------------|:------------|:--------------------------|
+| 2020-02-20 |               -65.99 |       13.70 |       0.15 |             3.78 |        0.34 | sat out          | sat out     | sat out                   |
+| 2020-03-05 |              -100.42 |       23.25 |       0.93 |             7.15 |        0.98 | traded           | traded      | traded                    |
+| 2020-09-17 |               -97.70 |       20.10 |       0.62 |             5.52 |        0.83 | sat out          | traded      | sat out                   |
+| 2022-06-09 |              -100.07 |       19.14 |       0.53 |             3.31 |        0.21 | sat out          | sat out     | sat out                   |
+| 2023-10-19 |               -85.36 |       10.90 |       0.02 |             3.15 |        0.20 | sat out          | sat out     | sat out                   |
+| 2024-04-10 |               -66.46 |       11.11 |       0.04 |             2.66 |        0.14 | sat out          | sat out     | sat out                   |
+| 2024-09-26 |               -69.11 |       12.00 |       0.11 |             3.73 |        0.45 | sat out          | sat out     | sat out                   |
+| 2025-04-03 |               -65.49 |       13.60 |       0.24 |             3.56 |        0.42 | sat out          | sat out     | sat out                   |
+
+The rules mostly avoided the losses that came out of calm markets (low India VIX, flat skew). They did not avoid the one that mattered most: on 5 March 2020 India VIX and the skew were both already high, every rule traded, and the spread lost its full margin.
+
+**Reading this honestly.** With 9 timed rules tried, the best one (India VIX in the top third) would need a far larger t-statistic to count as a discovery. What timing really did was keep the account out of the market more than four weeks in five, which cut the losses of a strategy with no edge. Cash not used as margin earns nothing here (80% of the account even in weeks traded); in a liquid fund it would add roughly 5% to 6% a year to every version, including always-on, so the comparison between rules would not change.
+
 ## Limitations
 
 - **Closing prices, not quotes.** The bhavcopy has no bid or ask. Trades are assumed to happen at the closing price (last half-hour VWAP) plus a slippage charge. ATM weekly options are among the most liquid contracts in the world, so this is reasonable there; it is weaker for 10-delta options.
@@ -250,11 +304,11 @@ The week of 5 March 2020 lost the full margin. Across the 6 COVID-period trades 
 
 ```bash
 pip install -r requirements.txt
-make test        # 22 tests, including a synthetic end-to-end day
+make test        # 25 tests, including a synthetic end-to-end day
 make data        # NSE bhavcopies 2019 on (about 10 minutes), NIFTY and India VIX closes
 make surfaces    # every daily surface (about 15 minutes on 4 cores)
 make studies     # all tables in results/
-make spreads     # put-spread backtest (results/put_spread_*.md, figures/put_spread.png)
+make spreads     # put-spread backtest and the India VIX / skew timing test (results/put_spread_*.md)
 make figures headline
 make paper       # research note PDF (needs pandoc and LibreOffice)
 ```
@@ -273,6 +327,7 @@ src/smirk/
   surface.py      one trading day: cleaning, fits, term structure, skew
   strategies.py   weekly option legs, Indian costs, forward realized variance
   spreads.py      put-spread backtest: strike selection, costs, margin, account simulation
+  timing.py       expanding-window signal ranks for timing the spreads
   stats.py        Newey-West, HAC regression, block bootstrap
 scripts/          download, build surfaces, run studies, figures
 results/          every table quoted above (csv + md) and key_numbers.json
