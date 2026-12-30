@@ -95,12 +95,12 @@ def figure(built: dict, s: dict, hist: pd.DataFrame) -> None:
     ax.set_xlabel("Strike / forward")
     ax.set_ylabel("Implied volatility, %")
     ax.legend(fontsize=7.5, ncol=2)
-    title(ax, f"NIFTY smiles, {pd.Timestamp(s['date']):%d %b %Y}", "Dots: traded closing prices. Lines: SVI fits.")
+    title(ax, f"NIFTY smiles, {pd.Timestamp(s['date']):%d %b %Y}")
     ax = axes[1]
     ax.plot(sl["dte"], 100 * sl["atm_iv"], "o-", color=SERIES[0], ms=4)
     ax.set_xlabel("Days to expiry")
     ax.set_ylabel("ATM implied volatility, %")
-    title(ax, "Term structure", f"30-day ATM {100 * s['atm_iv_30d']:.1f}%" if s["atm_iv_30d"] else None)
+    title(ax, "ATM term structure")
     ax = axes[2]
     h = hist.tail(260)
     ax.plot(h["date"], 100 * h["atm_iv_30d"], color=SERIES[0], lw=1.3, label="30-day ATM vol")
@@ -109,15 +109,19 @@ def figure(built: dict, s: dict, hist: pd.DataFrame) -> None:
     import matplotlib.dates as mdates
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %y"))
     ax.legend(fontsize=8, loc="upper left")
-    title(ax, "The last year", "Daily, from the fitted surfaces.")
+    title(ax, "Last 12 months")
     fig.tight_layout()
     save(fig, FIG)
 
 
+def _signed(x: float, spec: str) -> str:
+    return format(x, spec).replace("-", "\u2212")   # true minus sign
+
+
 def readme_block(s: dict) -> str:
-    pct = lambda x: f"{100 * x:.1f}%" if x is not None else "n/a"
-    pts = lambda x: f"{100 * x:.1f} vol pts" if x is not None else "n/a"
-    vix = f"{s['vix_rebuild']:.1f}" if s["vix_rebuild"] is not None else "n/a"
+    pct = lambda x: f"{_signed(100 * x, '.1f')}%" if x is not None else "n/a"
+    pts = lambda x: f"{_signed(100 * x, '.1f')} vol pts" if x is not None else "n/a"
+    vix = _signed(s["vix_rebuild"], ".1f") if s["vix_rebuild"] is not None else "n/a"
     return (f"{START}\n**Today's surface, updated {pd.Timestamp(s['date']):%d %b %Y}** (NSE close; refreshed every weekday evening by "
             f"[a scheduled workflow](.github/workflows/daily.yml)).\n\n"
             f"| NIFTY | ATM vol 7d | ATM vol 30d | ATM vol 90d | 30-day skew (95%-105%) | India VIX rebuilt |\n|---:|---:|---:|---:|---:|---:|\n"

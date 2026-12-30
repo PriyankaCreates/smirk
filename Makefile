@@ -32,8 +32,7 @@ headline:
 package:           ## build the smirkvol wheel and check it
 	$(PY) -m build && $(PY) -m twine check dist/*
 
-paper:             ## research note -> paper/research_note.pdf (needs pandoc + LibreOffice)
-	cd paper && pandoc research_note.md -o research_note.docx --resource-path=.:.. && \
-	soffice --headless --convert-to pdf research_note.docx >/dev/null && rm -f research_note.docx
+paper:             ## research note -> paper/research_note.pdf (needs pandoc and TeX Live with pdflatex)
+	$(PY) scripts/build_paper.py
 
 all: test data surfaces studies spreads figures headline

@@ -32,7 +32,7 @@ def example_day(slices, quotes, date=None):
     ax.set_xlabel("Strike / forward")
     ax.set_ylabel("Implied volatility, %")
     ax.legend(fontsize=7.5, ncol=2, loc="upper right")
-    title(ax, f"NIFTY smiles on {pd.Timestamp(date):%d %b %Y}", "Dots: traded, arbitrage-cleaned closing prices. Lines: SVI fit per expiry.")
+    title(ax, f"NIFTY smiles on {pd.Timestamp(date):%d %b %Y}", )
     ax = axes[1]
     all_s = fitted[(fitted["date"] == date) & (fitted["dte"] <= 200)].sort_values("dte")
     kg = np.linspace(np.log(0.88), np.log(1.08), 60)
@@ -54,7 +54,7 @@ def example_day(slices, quotes, date=None):
     ax.set_ylabel("Days to expiry")
     ax.grid(False)
     fig.colorbar(im, ax=ax, label="Implied volatility, %")
-    title(ax, "The surface", "Total variance linear in time between fitted expiries; blank where no strikes traded.")
+    title(ax, "Implied volatility surface")
     fig.tight_layout()
     save(fig, FIG / "surface_example.png")
 
@@ -68,13 +68,13 @@ def vix_figure():
     ax.set_ylabel("Volatility, %")
     ax.legend(fontsize=8.5)
     mark_events(ax, EVENTS)
-    title(ax, "India VIX rebuilt from end-of-day option prices", "CBOE model-free formula on the two nearest monthly expiries, 30-day interpolation.")
+    title(ax, "India VIX, official and rebuilt")
     ax = axes[1]
     e = j["replica"] - j["india_vix"]
     ax.hist(e.clip(-4, 4), bins=60, color=SERIES[0])
     ax.axvline(0, color=TEXT2, lw=0.8)
     ax.set_xlabel("Rebuilt minus official, vol points")
-    title(ax, "Error", f"Mean {e.mean():+.2f}, mean absolute {e.abs().mean():.2f}")
+    title(ax, "Rebuilt minus official")
     fig.tight_layout()
     save(fig, FIG / "vix_rebuild.png")
 
@@ -95,8 +95,7 @@ def variance_figure():
     ax.set_ylabel("Implied variance / realized variance")
     ax.set_ylim(0.8, max(1.55, ax.get_ylim()[1]))
     ax.legend(fontsize=8.5, loc="upper left")
-    title(ax, "At-the-money options price realized variance; the premium is in the wings",
-          "Implied variance at entry vs realized variance (daily closes) to expiry or over the next 30 days, 2019-2026.")
+    title(ax, "Implied over realized variance")
     save(fig, FIG / "variance_premium.png")
 
 
@@ -117,7 +116,7 @@ def smile_dynamics_figure(daily, spot):
     ax.set_xlabel("ATM vol change if the smile stayed put in strike (vol pts)")
     ax.set_ylabel("Actual change in 30-day ATM vol (vol pts)")
     ax.legend(fontsize=8.5, loc="upper left")
-    title(ax, f"ATM vol moves {b:.1f}x along the smile", "Daily, 2019-2026. Slope 0 = sticky moneyness, 1 = sticky strike.")
+    title(ax, "ATM vol change against sticky-strike change")
     save(fig, FIG / "smile_dynamics.png")
 
 
@@ -131,10 +130,10 @@ def term_skew_figure(daily):
     ax.set_ylim(5, 45)
     ax.legend(fontsize=8.5, ncol=3, loc="upper center")
     mark_events(ax, EVENTS)
-    title(ax, "NIFTY ATM term structure and skew, 2019-2026", "5-day rolling medians from the daily SVI surfaces.")
+    title(ax, "NIFTY ATM term structure and skew")
     ax = axes[1]
     ax.plot(d.index, 100 * d["skew30_95_105"].rolling(5, min_periods=3).median(), color=SERIES[1], lw=1)
-    ax.set_ylabel("30-day skew: IV(95%) - IV(105%), vol pts")
+    ax.set_ylabel("30-day skew: IV(95%) − IV(105%), vol pts")
     mark_events(ax, EVENTS)
     fig.tight_layout()
     save(fig, FIG / "term_skew.png")

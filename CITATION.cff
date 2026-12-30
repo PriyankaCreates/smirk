@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use Smirk or the smirkvol package, please cite it as below."
+title: "Smirk: where is the volatility premium in NIFTY options?"
+abstract: "Daily arbitrage-free implied volatility surfaces for NIFTY 50 options from NSE bhavcopies, 2019-2026, an India VIX rebuild, and tests of where the volatility premium sits."
+authors:
+  - family-names: Banik
+    given-names: Priyanka
+    affiliation: "Birla Institute of Technology and Science, Pilani"
+type: software
+version: 0.1.0
+date-released: 2026-12-30
+license: MIT
+repository-code: "https://github.com/PriyankaCreates/smirk"
+keywords:
+  - implied volatility
+  - volatility surface
+  - NIFTY
+  - NSE
+  - options
