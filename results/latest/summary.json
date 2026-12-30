@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-29",
+  "spot": 25274.85,
+  "near_future": 25169.1,
+  "atm_iv_7d": 0.112495,
+  "atm_iv_30d": 0.127412,
+  "atm_iv_90d": 0.134862,
+  "skew30_95_105": 0.021347,
+  "vix_rebuild": 12.803668,
+  "svi_rmse_volpts": 0.146,
+  "expiries_fitted": 9,
+  "quotes": 279
+}

@@ -8,6 +8,16 @@
 
 ![Weekly at-the-money NIFTY options priced the coming week's move almost exactly. Any extra premium sat in the puts.](figures/headline.png)
 
+<!-- daily:start -->
+**Today's surface, updated 29 Dec 2026** (NSE close; refreshed every weekday evening by [a scheduled workflow](.github/workflows/daily.yml)).
+
+| NIFTY | ATM vol 7d | ATM vol 30d | ATM vol 90d | 30-day skew (95%-105%) | India VIX rebuilt |
+|---:|---:|---:|---:|---:|---:|
+| 25,274.85 | 11.2% | 12.7% | 13.5% | 2.1 vol pts | 12.8 |
+
+![Today's NIFTY smiles and term structure](figures/latest_surface.png)
+<!-- daily:end -->
+
 ## Headline findings
 
 1. **Weekly at-the-money NIFTY options were fairly priced.** Over 409 weekly expiries (Feb 2019 to Dec 2026), the at-the-money straddle sold at the close of one expiry collected 0.98 rupees for every rupee it paid out at the next (95% interval 0.91 to 1.06). The seller won 55% of weeks but lost 2.9% of premium overall after STT, exchange fees and 1% slippage (Newey-West t = -0.6). In variance terms, weekly ATM implied variance was 1.01 times the variance the index then delivered.
