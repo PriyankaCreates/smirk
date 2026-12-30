@@ -1,4 +1,8 @@
-"""Loading the cached NSE bhavcopy extracts and index levels."""
+"""Loading the NSE bhavcopy rows and index levels.
+
+The pipeline reads from the SQLite database ``smirk.db`` in the data directory (built by
+``scripts/build_db.py``). If there is no database yet, the per-year parquet cache is used.
+"""
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,8 +10,25 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import db
+
+
+def db_path(data_dir: Path) -> Path:
+    return Path(data_dir) / db.DB_NAME
+
 
 def load_fo(data_dir: Path, years=None) -> pd.DataFrame:
+    path = db_path(data_dir)
+    if path.exists():
+        con = db.connect(path, read_only=True)
+        try:
+            return db.load_fo(con, years)
+        finally:
+            con.close()
+    return load_fo_parquet(data_dir, years)
+
+
+def load_fo_parquet(data_dir: Path, years=None) -> pd.DataFrame:
     files = sorted(Path(data_dir).glob("nifty_fo_*.parquet"))
     if years is not None:
         files = [f for f in files if int(f.stem[-4:]) in set(years)]
@@ -21,6 +42,13 @@ def load_fo(data_dir: Path, years=None) -> pd.DataFrame:
 
 
 def load_index(data_dir: Path) -> pd.DataFrame:
+    path = db_path(data_dir)
+    if path.exists():
+        con = db.connect(path, read_only=True)
+        try:
+            return db.load_index(con)
+        finally:
+            con.close()
     idx = pd.read_csv(Path(data_dir) / "index_daily.csv", parse_dates=["date"], index_col="date")
     return idx.sort_index()
 

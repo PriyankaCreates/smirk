@@ -8,3 +8,4 @@ paper/*.docx
 .DS_Store
 dist/
 build/
+*.so

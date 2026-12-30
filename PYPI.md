@@ -46,6 +46,26 @@ fit = sv.fit_svi(k, iv_array, T)          # raw SVI, residuals in vol points
 
 Columns of the tidy table: `date, symbol, instrument (IDO, IDF, STO, STF), expiry, strike, kind (CE, PE, FUT), open, high, low, close, settle, contracts, oi, underlying`. Pre-July-2024 files have no underlying price; use the index close from another source.
 
+## C++ solver and SQLite storage
+
+`implied_vol` runs a compiled C++ solver when one is available and a NumPy solver otherwise; both give the same vols. The wheel on PyPI is pure Python. To compile the C++ solver (about seven times faster on large batches), install from source with a C++17 compiler present:
+
+```bash
+pip install --no-binary smirkvol smirkvol
+python -c "import smirkvol.black as b; print(b.HAVE_CPP)"
+```
+
+`smirkvol.db` keeps downloaded days in a SQLite file, with the schema and queries shipped as plain SQL:
+
+```python
+from smirkvol import db
+
+con = db.connect("smirk.db")
+db.insert_fo(con, day)                                 # rows from fetch_bhavcopy
+day_again = db.surface_inputs(con, "2025-06-16", 2, 400)
+print(db.coverage(con))                               # trading days and traded strikes by year
+```
+
 ## The research behind it
 
 The package comes from [Smirk](https://github.com/PriyankaCreates/smirk), a study of eight years of NIFTY option prices: where the volatility premium sits, whether SEBI's November 2024 rules changed option pricing, and whether selling put spreads pays after Indian costs.

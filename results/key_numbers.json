@@ -45,7 +45,7 @@
       "Sharpe (ann.)": -0.2164454676875426,
       "worst week (% of index)": -12.21657083738575,
       "max drawdown (% of index)": -29.446665940454192,
-      "ATM IV %": 15.824078759340205,
+      "ATM IV %": 15.824078759399882,
       "realized vol %": 18.483477347705957
     },
     "post": {
@@ -63,7 +63,7 @@
       "Sharpe (ann.)": -0.23156228021414385,
       "worst week (% of index)": -4.10107467677308,
       "max drawdown (% of index)": -9.505561893412056,
-      "ATM IV %": 13.128860825597307,
+      "ATM IV %": 13.12886082618644,
       "realized vol %": 13.44635857541813
     },
     "all": {
@@ -81,15 +81,15 @@
       "Sharpe (ann.)": -0.2167440369634884,
       "worst week (% of index)": -12.21657083738575,
       "max drawdown (% of index)": -30.130556850017157,
-      "ATM IV %": 15.105793295335376,
+      "ATM IV %": 15.105793295536154,
       "realized vol %": 17.28513765702119
     },
     "diff_post_minus_pre_pct_index": 0.014564174266958142,
     "diff_t": 0.10638186279673656,
     "premium_payoff_pre": 0.9785540245883196,
     "premium_payoff_post": 0.9924544736902814,
-    "median_iv_over_rv_pre": 1.1770701012080176,
-    "median_iv_over_rv_post": 1.2199328263702265,
+    "median_iv_over_rv_pre": 1.1770701012080171,
+    "median_iv_over_rv_post": 1.2199328263702232,
     "gross_edge_pct_premium_all": -1.7280539635252512,
     "breakeven_slippage_pct_premium_pre": -2.30818378430225,
     "breakeven_slippage_pct_premium_post": -0.9016248147538588
@@ -266,10 +266,10 @@
       "horizon": "1 week (weekly expiry)",
       "implied measure": "ATM implied vol",
       "observations": 409.0,
-      "implied vol (RMS %)": 17.359943679682676,
+      "implied vol (RMS %)": 17.359943680027044,
       "realized vol (RMS %)": 17.28513765702119,
-      "implied / realized variance": 1.0086742605828891,
-      "NW t (variance gap)": 0.09884613089476806
+      "implied / realized variance": 1.0086742606229069,
+      "NW t (variance gap)": 0.09884613134965546
     },
     {
       "horizon": "1 week (weekly expiry)",
@@ -284,10 +284,10 @@
       "horizon": "30 days",
       "implied measure": "ATM implied vol (surface)",
       "observations": 1948.0,
-      "implied vol (RMS %)": 17.232981867705785,
+      "implied vol (RMS %)": 17.23298168920587,
       "realized vol (RMS %)": 17.018506176144655,
-      "implied / realized variance": 1.0253638191359207,
-      "NW t (variance gap)": 0.15896645204103846
+      "implied / realized variance": 1.0253637978944024,
+      "NW t (variance gap)": 0.15896631973080538
     },
     {
       "horizon": "30 days",
@@ -302,10 +302,10 @@
       "horizon": "1 week (weekly expiry), excluding Feb-May 2020",
       "implied measure": "ATM implied vol",
       "observations": 394.0,
-      "implied vol (RMS %)": 14.913218694451565,
+      "implied vol (RMS %)": 14.91321869486629,
       "realized vol (RMS %)": 14.22041482658323,
-      "implied / realized variance": 1.0998114639586622,
-      "NW t (variance gap)": 1.7752985215143995
+      "implied / realized variance": 1.099811464019832,
+      "NW t (variance gap)": 1.7752985225263178
     },
     {
       "horizon": "1 week (weekly expiry), excluding Feb-May 2020",
@@ -320,10 +320,10 @@
       "horizon": "30 days, excluding Feb-May 2020",
       "implied measure": "ATM implied vol (surface)",
       "observations": 1871.0,
-      "implied vol (RMS %)": 15.48249502100753,
+      "implied vol (RMS %)": 15.482494814149375,
       "realized vol (RMS %)": 14.08797075997508,
-      "implied / realized variance": 1.2077721608474772,
-      "NW t (variance gap)": 3.3147487958002806
+      "implied / realized variance": 1.2077721285739296,
+      "NW t (variance gap)": 3.3147484817703106
     },
     {
       "horizon": "30 days, excluding Feb-May 2020",
@@ -359,13 +359,13 @@
     }
   },
   "smile": {
-    "beta": 1.4857550295675976,
-    "t": 18.8336305402998,
-    "r2": 0.5639994952502105,
-    "up": -0.8516555363721059,
-    "down": 1.2846731237841826,
-    "beta_pre": 1.4589147197973076,
-    "beta_post": 1.7062680894090874
+    "beta": 1.4857550139595768,
+    "t": 18.83363170637742,
+    "r2": 0.563999557073559,
+    "up": -0.851655419197251,
+    "down": 1.2846730291736128,
+    "beta_pre": 1.4589147054545213,
+    "beta_post": 1.7062680931243053
   },
   "term_skew": {
     "after curbs": {

@@ -14,13 +14,23 @@ jobs:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: pip install -r requirements-lock.txt
-      - name: Unit tests and a synthetic end-to-end day
-        run: python -m pytest -q
-      - name: Build the package and install it in a clean environment
+      - name: Unit tests with the NumPy solver
+        run: SMIRKVOL_PURE_PYTHON=1 python -m pytest -q
+      - name: Build the C++ solver and run the tests again
+        run: |
+          pip install "setuptools>=77" "pybind11>=2.12"
+          python setup.py build_ext --inplace
+          python -c "import sys; sys.path.insert(0, 'src'); import smirkvol.black as b; assert b.HAVE_CPP"
+          python -m pytest -q
+          python scripts/bench_iv.py --n 200000 --no-save
+      - name: Build the package and install it in clean environments
         run: |
           pip install build twine
-          python -m build
+          SMIRKVOL_PURE=1 python -m build
           twine check dist/*
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.whl
-          cd /tmp && /tmp/clean/bin/python -c "import smirkvol; print(smirkvol.__version__, smirkvol.bhavcopy_url('2025-06-16'))"
+          cd /tmp && /tmp/clean/bin/python -c "import smirkvol, smirkvol.black as b; print(smirkvol.__version__, 'C++:', b.HAVE_CPP, smirkvol.bhavcopy_url('2025-06-16'))"
+          python -m venv /tmp/fromsource
+          /tmp/fromsource/bin/pip install $GITHUB_WORKSPACE/dist/*.tar.gz
+          /tmp/fromsource/bin/python -c "import smirkvol.black as b; assert b.HAVE_CPP; print('C++ solver built from the sdist')"

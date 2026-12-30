@@ -1,6 +1,7 @@
 """Build the daily volatility surface for every trading day in the cache.
 
-Writes to $SMIRK_DATA_DIR:
+Reads each day from $SMIRK_DATA_DIR/smirk.db with sql/surface_inputs.sql (or from the parquet
+cache if the database has not been built). Writes to $SMIRK_DATA_DIR:
     surface_slices.parquet   one row per (day, expiry): forward, SVI fit, checks
     surface_quotes.parquet   every cleaned out-of-the-money quote with its implied vol
 and to results/:
@@ -20,24 +21,35 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 import pandas as pd
 
 from _common import ROOT, data_dir
-from smirkvol.data import load_fo, load_index
-from smirkvol.surface import build_day
+from smirkvol import db
+from smirkvol.data import db_path, load_fo, load_index
+from smirkvol.surface import MAX_DAYS, MIN_DAYS, build_day
 
-_FO = None
+_CON = None     # read-only SQLite connection, one per worker
+_FO = None      # parquet fallback when there is no database yet
 _SPOT = None
 
 
 def _init(years):
-    global _FO, _SPOT
+    global _CON, _FO, _SPOT
     warnings.filterwarnings("ignore")
-    _FO = dict(tuple(load_fo(data_dir(), years).groupby("date")))
+    if db_path(data_dir()).exists():
+        _CON = db.connect(db_path(data_dir()), read_only=True)
+    else:
+        _FO = dict(tuple(load_fo(data_dir(), years).groupby("date")))
     _SPOT = load_index(data_dir())["nifty"]
+
+
+def _day(date):
+    if _CON is not None:
+        return db.surface_inputs(_CON, date, MIN_DAYS, MAX_DAYS)   # sql/surface_inputs.sql
+    return _FO[date]
 
 
 def _one(date):
     spot = _SPOT.get(date, float("nan"))
     try:
-        return build_day(_FO[date], spot)
+        return build_day(_day(date), spot)
     except Exception as e:  # keep going; report the day
         print(f"{date:%Y-%m-%d}: {type(e).__name__}: {e}")
         return None
@@ -48,10 +60,15 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--years", type=int, nargs="*")
     a = ap.parse_args()
-    fo = load_fo(data_dir(), a.years)
-    dates = sorted(fo["date"].unique())
+    if db_path(data_dir()).exists():
+        con = db.connect(db_path(data_dir()), read_only=True)
+        dates = db.trading_days(con, a.years)
+        con.close()
+    else:
+        fo = load_fo(data_dir(), a.years)
+        dates = sorted(fo["date"].unique())
+        del fo
     years = sorted(set(pd.DatetimeIndex(dates).year))
-    del fo
     print(f"building {len(dates)} days ({years[0]}-{years[-1]})")
     with Pool(a.workers, initializer=_init, initargs=(years,)) as pool:
         out = [r for r in pool.imap(_one, dates, chunksize=8) if r is not None]

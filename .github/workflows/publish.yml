@@ -25,6 +25,8 @@ jobs:
           pip install -r requirements-lock.txt
           python -m pytest -q
       - name: Build
+        env:
+          SMIRKVOL_PURE: "1"   # one pure-Python wheel for every platform; the sdist keeps the C++ source
         run: |
           pip install build twine
           python -m build

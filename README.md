@@ -48,7 +48,20 @@ Retail traders in India buy enormous numbers of weekly index options, and SEBI's
 | India VIX rebuild, 30-day variance premium | Same, plus India VIX and NIFTY 50 closes from Yahoo Finance (NIFTY closes match NSE's underlying price to the paisa) | Yes, real data |
 | Weekly options study | 409 non-overlapping weekly expiries, Feb 2019 (weekly NIFTY options launch) to Dec 2026 | Yes, real data |
 
-NSE publishes the bhavcopy in two formats: the legacy file up to 5 July 2024 and the UDiFF file from 8 July 2024. `scripts/download_data.py` reads both into one table.
+NSE publishes the bhavcopy in two formats: the legacy file up to 5 July 2024 and the UDiFF file from 8 July 2024. `scripts/download_data.py` reads both into one table. `scripts/build_db.py` loads that table and the index closes into a SQLite database. The schema and the queries are plain SQL files in [`src/smirkvol/sql/`](src/smirkvol/sql): `build_surfaces.py` reads each day with `surface_inputs.sql` (every future, and every option between 2 and 400 days), and `coverage.sql` writes the coverage table below.
+
+Coverage of the database, from `coverage.sql` (`results/data_coverage.csv`):
+
+| year   |   trading days |   expiries listed (avg) |   options traded per day (avg) |   option contracts per day, millions (avg) |   days without India VIX close |
+|:-------|---------------:|------------------------:|-------------------------------:|-------------------------------------------:|-------------------------------:|
+| 2019   |            241 |                    20.2 |                            332 |                                        4.8 |                              0 |
+| 2020   |            250 |                    21.0 |                            480 |                                        9.5 |                              1 |
+| 2021   |            247 |                    21.0 |                            636 |                                       22.0 |                             10 |
+| 2022   |            248 |                    20.9 |                            843 |                                       55.1 |                              1 |
+| 2023   |            245 |                    18.0 |                            725 |                                       92.7 |                              0 |
+| 2024   |            246 |                    18.0 |                            871 |                                      187.4 |                              2 |
+| 2025   |            249 |                    18.0 |                            935 |                                      116.0 |                              2 |
+| 2026   |            242 |                    18.0 |                          1,093 |                                      151.3 |                              1 |
 
 ## Method
 
@@ -58,7 +71,7 @@ NSE publishes the bhavcopy in two formats: the legacy file up to 5 July 2024 and
 
 **Static-arbitrage cleaning.** Puts are mapped to calls by parity, then call prices must fall with strike, by no more than the strike step, and be convex. The tolerance is 0.25 rupees plus 0.5% of the price, to allow for the 0.05-rupee tick. Inside each violation the least-traded quote is removed first. 19% of traded OTM quotes are removed, nearly all of them far-wing contracts stuck at a 2-3 rupee floor.
 
-**Implied vols and SVI.** Black-76 implied vols by vectorised bisection. Each expiry with at least 6 quotes (2 on each side of the money) gets a raw SVI fit (Gatheral, 2004) with residuals in vol points, a robust loss and the no-negative-variance constraint. Butterfly arbitrage is checked with Gatheral's density function g(k) and calendar arbitrage by comparing total variance of neighbouring expiries over their common strikes.
+**Implied vols and SVI.** Black-76 implied vols from a C++ solver (safeguarded Newton steps in log-vol, called from Python through pybind11), with a NumPy bisection solver as the fallback when the extension is not compiled; the two agree to about 1e-13 in vol on out-of-the-money quotes, and the C++ one is about seven times faster (see [Speed](#speed-of-the-implied-vol-solver)). Each expiry with at least 6 quotes (2 on each side of the money) gets a raw SVI fit (Gatheral, 2004) with residuals in vol points, a robust loss and the no-negative-variance constraint. Butterfly arbitrage is checked with Gatheral's density function g(k) and calendar arbitrage by comparing total variance of neighbouring expiries over their common strikes.
 
 **SSVI.** A surface SVI (Gatheral and Jacquier, 2014) with power-law curvature is fitted to all quotes of each day. The parameterisation enforces eta (1 + |rho|) <= 2 and 0 < gamma <= 1/2, and ATM total variance is made non-decreasing in maturity, so every SSVI surface is free of static arbitrage by construction.
 
@@ -318,6 +331,17 @@ The rules mostly avoided the losses that came out of calm markets (low India VIX
 
 **Reading this honestly.** With 9 timed rules tried, the best one (India VIX in the top third) would need a far larger t-statistic to count as a discovery. What timing really did was keep the account out of the market more than four weeks in five, which cut the losses of a strategy with no edge. Cash not used as margin earns nothing here (80% of the account even in weeks traded); in a liquid fund it would add roughly 5% to 6% a year to every version, including always-on, so the comparison between rules would not change.
 
+## Speed of the implied-vol solver
+
+`scripts/bench_iv.py` solves the same one million NIFTY-like quotes with both solvers on one core (`results/iv_benchmark.csv`):
+
+| solver | seconds | quotes per second |
+|:--|--:|--:|
+| NumPy, vectorised bisection | 5.68 | 176,000 |
+| C++ (pybind11), safeguarded Newton | 0.84 | 1,191,000 |
+
+The C++ solver is 6.8 times faster, and the two agree to 3e−14 in volatility with the same quotes rejected. It also solves in-the-money quotes through their out-of-the-money twin (put-call parity), which is better conditioned. For this study the gain is small: implied vols are a few percent of the time a daily surface takes, which goes mostly to the SVI and SSVI fits. Rebuilding all 1,968 days from the database with the C++ solver gave the same 453,008 quotes, implied vols within 1e−14 and every number in this README unchanged.
+
 ## Limitations
 
 - **Closing prices, not quotes.** The bhavcopy has no bid or ask. Trades are assumed to happen at the closing price (last half-hour VWAP) plus a slippage charge. ATM weekly options are among the most liquid contracts in the world, so this is reasonable there; it is weaker for 10-delta options.
@@ -330,16 +354,17 @@ The rules mostly avoided the losses that came out of calm markets (low India VIX
 
 ```bash
 pip install -r requirements.txt
-make test        # 25 tests, including a synthetic end-to-end day
-make data        # NSE bhavcopies 2019 on (about 10 minutes), NIFTY and India VIX closes
-make surfaces    # every daily surface (about 15 minutes on 4 cores)
+make cpp         # optional: compile the C++ implied-vol solver (needs a C++17 compiler)
+make test        # 36 tests, including a synthetic end-to-end day and C++ against NumPy
+make data        # NSE bhavcopies 2019 on (about 10 minutes), NIFTY and India VIX closes, then the database
+make surfaces    # every daily surface, read day by day from the database (about 15 minutes on 4 cores)
 make studies     # all tables in results/
 make spreads     # put-spread backtest and the India VIX / skew timing test (results/put_spread_*.md)
 make figures headline
 make paper       # research note PDF (needs pandoc and TeX Live)
 ```
 
-Data is cached in `data/` (or `$SMIRK_DATA_DIR`) and is not committed. `requirements-lock.txt` pins the versions used for the committed results.
+Data is cached in `data/` (or `$SMIRK_DATA_DIR`) and is not committed: per-year parquet files from the download, and `smirk.db`, a SQLite database built from them (about 600 MB for 2019 to 2026). Without `make cpp` everything runs on the NumPy solver and gives the same results. `requirements-lock.txt` pins the versions used for the committed results.
 
 ## Use it as a library
 
@@ -365,7 +390,10 @@ print(surface["day"]["atm_iv_30d"], surface["day"]["vix_replica"])
 ```
 src/smirkvol/
   nse.py          download and parse NSE F&O bhavcopies (legacy and UDiFF layouts)
-  black.py        Black-76 prices, deltas and a vectorised implied-vol solver
+  black.py        Black-76 prices, deltas and the implied-vol solver (C++ if built, NumPy otherwise)
+  _iv.cpp         C++ implied-vol solver (pybind11): safeguarded Newton in log-vol
+  db.py           SQLite storage: runs the SQL files below
+  sql/            schema.sql, and the queries the pipeline uses (load_fo, surface_inputs, coverage, ...)
   forward.py      forwards and discount factors from put-call parity
   svi.py          raw SVI fit, butterfly and calendar arbitrage checks
   ssvi.py         arbitrage-free surface SVI
@@ -375,7 +403,7 @@ src/smirkvol/
   spreads.py      put-spread backtest: strike selection, costs, margin, account simulation
   timing.py       expanding-window signal ranks for timing the spreads
   stats.py        Newey-West, HAC regression, block bootstrap
-scripts/          download, build surfaces, run studies, figures
+scripts/          download, build the database, build surfaces, run studies, figures, solver benchmark
 results/          every table quoted above (csv + md) and key_numbers.json
 paper/            research note (md + pdf)
 ```
