@@ -8,6 +8,8 @@
 
 ![Weekly at-the-money NIFTY options priced the coming week's move almost exactly. Any extra premium sat in the puts.](figures/headline.png)
 
+*Left: premium collected over payoff at expiry for weekly NIFTY options sold at the NSE close on the previous expiry and held to settlement, 409 expiries from February 2019 to December 2026, with 95% block-bootstrap intervals. Right: cumulative P&L after STT, exchange fees and 1% slippage, in percent of the index.*
+
 <!-- daily:start -->
 **Today's surface, updated 29 Dec 2026** (NSE close; refreshed every weekday evening by [a scheduled workflow](.github/workflows/daily.yml)).
 
@@ -20,12 +22,12 @@
 
 ## Headline findings
 
-1. **Weekly at-the-money NIFTY options were fairly priced.** Over 409 weekly expiries (Feb 2019 to Dec 2026), the at-the-money straddle sold at the close of one expiry collected 0.98 rupees for every rupee it paid out at the next (95% interval 0.91 to 1.06). The seller won 55% of weeks but lost 2.9% of premium overall after STT, exchange fees and 1% slippage (Newey-West t = -0.6). In variance terms, weekly ATM implied variance was 1.01 times the variance the index then delivered.
+1. **Weekly at-the-money NIFTY options were fairly priced.** Over 409 weekly expiries (Feb 2019 to Dec 2026), the at-the-money straddle sold at the close of one expiry collected 0.98 rupees for every rupee it paid out at the next (95% interval 0.91 to 1.06). The seller won 55% of weeks but lost 2.9% of premium overall after STT, exchange fees and 1% slippage (Newey-West t = −0.6). In variance terms, weekly ATM implied variance was 1.01 times the variance the index then delivered.
 2. **The volatility premium lives in the wings, mostly the puts.** Over 30 days, India VIX (which prices every strike) implied 1.17 times realized variance, while 30-day ATM vol implied 1.03 times. Outside the COVID crash ATM options also carried a premium, but the all-strike one was about twice as large (1.42 vs 1.21), and only it survived the crash. Weekly 10-delta puts collected 1.33 times their payout and 10-delta calls only 0.86 times, though with one crash in the sample both intervals include 1. The put premium is insurance, and in March 2020 it paid out.
 3. **SEBI's November 2024 curbs did not change at-the-money pricing.** Before 20 November 2024 the weekly straddle collected 0.98x its payout; after, 0.99x (difference in weekly P&L: t = 0.1). Far out-of-the-money puts looked much richer after the curbs (2.5x, t = 3.2), but the 109 weeks since contain no crash, so this cannot yet be told apart from luck.
 4. **The surface is tight and nearly arbitrage free.** Raw SVI fits each expiry to a median 0.21 vol points; the arbitrage-free SSVI surface to 0.65. Only 0.3% of SVI smiles have butterfly arbitrage and 1.6% of neighbouring expiries cross (calendar arbitrage). Forwards from put-call parity sit a median 2.1 bp from the futures price. India VIX rebuilt from bhavcopy closing prices tracks NSE's official index with a correlation of 0.997 and a mean absolute error of 0.47 vol points.
 5. **When NIFTY moves, ATM vol moves 1.5 times along the smile.** A sticky-strike smile would give 1 and a local-volatility model about 2 (Derman, 1999). Vol rises 1.28 points for each 1% fall in NIFTY and falls 0.85 points for each 1% rise.
-6. **Turning the put premium into a strategy did not pay.** Selling the next weekly's 10-delta put and buying the put 2% lower every week for 405 weeks won 92% of the time but averaged -0.27% on margin per week (t = -0.4). The short put earned 5.03 points a trade and the protective put cost 5.07, because the further-out put is even more overpriced (the sold puts collected 1.3 times their payout, the hedge puts cost 3.1 times theirs). With 20% of the account as margin, ₹10 lakh became ₹6.3 lakh (-5.7% a year, worst drawdown -54%), while buy-and-hold NIFTY grew it to ₹23.7 lakh.
+6. **Turning the put premium into a strategy did not pay.** Selling the next weekly's 10-delta put and buying the put 2% lower every week for 405 weeks won 92% of the time but averaged −0.27% on margin per week (t = −0.4). The short put earned 5.03 points a trade and the protective put cost 5.07, because the further-out put is even more overpriced (the sold puts collected 1.3 times their payout, the hedge puts cost 3.1 times theirs). With 20% of the account as margin, ₹10 lakh became ₹6.3 lakh (−5.7% a year, worst drawdown −54%), while buy-and-hold NIFTY grew it to ₹23.7 lakh.
 7. **Timing the spreads with India VIX or the skew did not create an edge either.** Trading only when India VIX was in the top third of its own history (63 of 354 weeks) averaged +1.48% on margin per trade (t = 0.9) and turned ₹10 lakh into ₹11.6 lakh from 2020-02 to 2026-12, against ₹6.5 lakh always on. Skew alone (₹9.4 lakh) and both together (₹9.3 lakh) did no better, none of the 9 rules beats always-on by a significant margin, and every rule was in the market for the March 2020 crash week. Buy-and-hold NIFTY earned 11.4% a year over the same weeks.
 
 Every number above comes from code in this repo, run on NSE's own end-of-day files. See [What ran on what data](#what-ran-on-what-data) and [Limitations](#limitations).
@@ -74,21 +76,21 @@ NSE publishes the bhavcopy in two formats: the legacy file up to 5 July 2024 and
 
 | leg           | period       |   weeks |   strike / forward |   premium / payoff |   95% CI low |   95% CI high |   P&L after costs (% of premium) |   NW t |   win rate % |   worst week (% of index) |
 |:--------------|:-------------|--------:|-------------------:|-------------------:|-------------:|--------------:|---------------------------------:|-------:|-------------:|--------------------------:|
-| 10-delta put  | all weeks    |     406 |               0.97 |               1.33 |         0.89 |          2.23 |                            23.56 |   0.86 |        92.86 |                     -9.18 |
-| 10-delta put  | before curbs |     297 |               0.97 |               1.08 |         0.69 |          2.02 |                             6.51 |   0.24 |        92.59 |                     -9.18 |
-| 10-delta put  | after curbs  |     109 |               0.97 |               2.51 |         1.27 |          7.58 |                            58.99 |   3.21 |        93.58 |                     -1.19 |
-| 25-delta put  | all weeks    |     409 |               0.99 |               1.12 |         0.87 |          1.52 |                             9.45 |   0.65 |        83.37 |                    -11.53 |
-| 25-delta put  | before curbs |     300 |               0.98 |               1.08 |         0.78 |          1.58 |                             6.49 |   0.42 |        86.00 |                    -11.53 |
-| 25-delta put  | after curbs  |     109 |               0.99 |               1.20 |         0.84 |          1.82 |                            15.73 |   1.02 |        76.15 |                     -2.12 |
-| ATM straddle  | all weeks    |     409 |               1.00 |               0.98 |         0.91 |          1.06 |                            -2.85 |  -0.65 |        55.26 |                    -12.22 |
-| ATM straddle  | before curbs |     300 |               1.00 |               0.98 |         0.89 |          1.07 |                            -3.31 |  -0.56 |        57.33 |                    -12.22 |
-| ATM straddle  | after curbs  |     109 |               1.00 |               0.99 |         0.87 |          1.14 |                            -1.90 |  -0.35 |        49.54 |                     -4.10 |
-| 25-delta call | all weeks    |     409 |               1.01 |               0.88 |         0.72 |          1.13 |                           -14.14 |  -1.33 |        77.02 |                     -6.41 |
-| 25-delta call | before curbs |     300 |               1.01 |               0.88 |         0.70 |          1.13 |                           -14.95 |  -1.24 |        75.67 |                     -6.41 |
-| 25-delta call | after curbs  |     109 |               1.01 |               0.90 |         0.60 |          1.66 |                           -12.48 |  -0.53 |        80.73 |                     -3.90 |
-| 10-delta call | all weeks    |     409 |               1.03 |               0.86 |         0.60 |          1.34 |                           -17.70 |  -0.95 |        89.73 |                     -5.23 |
-| 10-delta call | before curbs |     300 |               1.03 |               0.90 |         0.62 |          1.44 |                           -11.89 |  -0.72 |        89.33 |                     -5.23 |
-| 10-delta call | after curbs  |     109 |               1.02 |               0.78 |         0.41 |          2.16 |                           -29.39 |  -0.63 |        90.83 |                     -2.62 |
+| 10-delta put  | all weeks    |     406 |               0.97 |               1.33 |         0.89 |          2.23 |                            23.56 |   0.86 |        92.86 |                     −9.18 |
+| 10-delta put  | before curbs |     297 |               0.97 |               1.08 |         0.69 |          2.02 |                             6.51 |   0.24 |        92.59 |                     −9.18 |
+| 10-delta put  | after curbs  |     109 |               0.97 |               2.51 |         1.27 |          7.58 |                            58.99 |   3.21 |        93.58 |                     −1.19 |
+| 25-delta put  | all weeks    |     409 |               0.99 |               1.12 |         0.87 |          1.52 |                             9.45 |   0.65 |        83.37 |                    −11.53 |
+| 25-delta put  | before curbs |     300 |               0.98 |               1.08 |         0.78 |          1.58 |                             6.49 |   0.42 |        86.00 |                    −11.53 |
+| 25-delta put  | after curbs  |     109 |               0.99 |               1.20 |         0.84 |          1.82 |                            15.73 |   1.02 |        76.15 |                     −2.12 |
+| ATM straddle  | all weeks    |     409 |               1.00 |               0.98 |         0.91 |          1.06 |                            −2.85 |  −0.65 |        55.26 |                    −12.22 |
+| ATM straddle  | before curbs |     300 |               1.00 |               0.98 |         0.89 |          1.07 |                            −3.31 |  −0.56 |        57.33 |                    −12.22 |
+| ATM straddle  | after curbs  |     109 |               1.00 |               0.99 |         0.87 |          1.14 |                            −1.90 |  −0.35 |        49.54 |                     −4.10 |
+| 25-delta call | all weeks    |     409 |               1.01 |               0.88 |         0.72 |          1.13 |                           −14.14 |  −1.33 |        77.02 |                     −6.41 |
+| 25-delta call | before curbs |     300 |               1.01 |               0.88 |         0.70 |          1.13 |                           −14.95 |  −1.24 |        75.67 |                     −6.41 |
+| 25-delta call | after curbs  |     109 |               1.01 |               0.90 |         0.60 |          1.66 |                           −12.48 |  −0.53 |        80.73 |                     −3.90 |
+| 10-delta call | all weeks    |     409 |               1.03 |               0.86 |         0.60 |          1.34 |                           −17.70 |  −0.95 |        89.73 |                     −5.23 |
+| 10-delta call | before curbs |     300 |               1.03 |               0.90 |         0.62 |          1.44 |                           −11.89 |  −0.72 |        89.33 |                     −5.23 |
+| 10-delta call | after curbs  |     109 |               1.02 |               0.78 |         0.41 |          2.16 |                           −29.39 |  −0.63 |        90.83 |                     −2.62 |
 
 ### 2. Implied versus realized variance
 
@@ -103,16 +105,18 @@ NSE publishes the bhavcopy in two formats: the legacy file up to 5 July 2024 and
 | 30 days, excluding Feb-May 2020                | ATM implied vol (surface) |           1871 |                 15.48 |                  14.09 |                          1.21 |                  3.31 |
 | 30 days, excluding Feb-May 2020                | India VIX (model-free)    |           1854 |                 16.77 |                  14.09 |                          1.42 |                  6.03 |
 
-![At-the-money options price realized variance; the premium is in the wings](figures/variance_premium.png)
+![Implied over realized variance](figures/variance_premium.png)
+
+*Mean implied variance at entry over the variance realized (daily closes) to expiry or over the next 30 days, 2019 to 2026.*
 
 ### 3. Weekly ATM straddle before and after SEBI's curbs
 
 | period                               |   weeks | first      | last       |   premium (% of index) |   payoff (% of index) |   premium / payoff |   mean P&L (% of premium) |   mean P&L (% of index) |   NW t |   win rate % |   Sharpe (ann.) |   worst week (% of index) |   max drawdown (% of index) |   ATM IV % |   realized vol % |
 |:-------------------------------------|--------:|:-----------|:-----------|-----------------------:|----------------------:|-------------------:|--------------------------:|------------------------:|-------:|-------------:|----------------:|--------------------------:|----------------------------:|-----------:|-----------------:|
-| all weeks                            |     409 | 2019-02-14 | 2026-12-22 |                   1.68 |                  1.71 |               0.98 |                     -2.85 |                   -0.05 |  -0.65 |        55.26 |           -0.22 |                    -12.22 |                      -30.13 |      15.11 |            17.29 |
-| before curbs (to 19 Nov 2024)        |     300 | 2019-02-14 | 2024-11-21 |                   1.76 |                  1.79 |               0.98 |                     -3.31 |                   -0.05 |  -0.56 |        57.33 |           -0.22 |                    -12.22 |                      -29.45 |      15.82 |            18.48 |
-| after curbs (from 20 Nov 2024)       |     109 | 2024-11-21 | 2026-12-22 |                   1.46 |                  1.48 |               0.99 |                     -1.90 |                   -0.04 |  -0.35 |        49.54 |           -0.23 |                     -4.10 |                       -9.51 |      13.13 |            13.45 |
-| before curbs, excluding Feb-May 2020 |     285 | 2019-02-14 | 2024-11-21 |                   1.61 |                  1.59 |               1.00 |                     -0.95 |                    0.00 |   0.06 |        58.25 |            0.02 |                     -6.47 |                      -20.18 |      14.45 |            14.51 |
+| all weeks                            |     409 | 2019-02-14 | 2026-12-22 |                   1.68 |                  1.71 |               0.98 |                     −2.85 |                   −0.05 |  −0.65 |        55.26 |           −0.22 |                    −12.22 |                      −30.13 |      15.11 |            17.29 |
+| before curbs (to 19 Nov 2024)        |     300 | 2019-02-14 | 2024-11-21 |                   1.76 |                  1.79 |               0.98 |                     −3.31 |                   −0.05 |  −0.56 |        57.33 |           −0.22 |                    −12.22 |                      −29.45 |      15.82 |            18.48 |
+| after curbs (from 20 Nov 2024)       |     109 | 2024-11-21 | 2026-12-22 |                   1.46 |                  1.48 |               0.99 |                     −1.90 |                   −0.04 |  −0.35 |        49.54 |           −0.23 |                     −4.10 |                       −9.51 |      13.13 |            13.45 |
+| before curbs, excluding Feb-May 2020 |     285 | 2019-02-14 | 2024-11-21 |                   1.61 |                  1.59 |               1.00 |                     −0.95 |                    0.00 |   0.06 |        58.25 |            0.02 |                     −6.47 |                      −20.18 |      14.45 |            14.51 |
 
 By year: [results/straddle_by_year.md](results/straddle_by_year.md). Cost sensitivity: [results/straddle_cost_sensitivity.md](results/straddle_cost_sensitivity.md).
 
@@ -133,17 +137,21 @@ The 30-day picture is the same. India VIX sat above the next month's realized vo
 
 ![NIFTY smiles and surface](figures/surface_example.png)
 
+*Left: traded, arbitrage-cleaned closing quotes (dots) and the SVI fit per expiry (lines). Right: the surface, with total variance interpolated linearly in time between fitted expiries; blank where no strikes traded.*
+
 On 28 December 2026 the 2 February 2027 weekly sits above its neighbours: it is the first expiry after the Union Budget on 1 February, and the market prices the event into that one week.
 
 ### 5. India VIX rebuilt from bhavcopy prices
 
 | roll rule                                       |   days |   correlation |   mean error (pts) |   mean abs error (pts) |   RMSE (pts) |   corr of daily changes |
 |:------------------------------------------------|-------:|--------------:|-------------------:|-----------------------:|-------------:|------------------------:|
-| skip monthly expiries with 0 days or fewer left |   1951 |         0.997 |             -0.454 |                  0.477 |        0.733 |                   0.922 |
-| skip monthly expiries with 3 days or fewer left |   1951 |         0.997 |             -0.449 |                  0.473 |        0.711 |                   0.920 |
-| skip monthly expiries with 7 days or fewer left |   1951 |         0.996 |             -0.430 |                  0.493 |        0.765 |                   0.887 |
+| skip monthly expiries with 0 days or fewer left |   1951 |         0.997 |             −0.454 |                  0.477 |        0.733 |                   0.922 |
+| skip monthly expiries with 3 days or fewer left |   1951 |         0.997 |             −0.449 |                  0.473 |        0.711 |                   0.920 |
+| skip monthly expiries with 7 days or fewer left |   1951 |         0.996 |             −0.430 |                  0.493 |        0.765 |                   0.887 |
 
 ![India VIX rebuild](figures/vix_rebuild.png)
+
+*India VIX rebuilt with the CBOE model-free formula on the two nearest monthly expiries, interpolated to 30 days, against the official index (left), and the daily differences (right).*
 
 The rebuild runs about 0.4 points below the official index. NSE computes India VIX from live best bid and ask quotes through the day; the bhavcopy only has closing prices for contracts that traded, so the far wings, which add variance, are thinner here.
 
@@ -151,11 +159,13 @@ The rebuild runs about 0.4 points below the official index. NSE computes India V
 
 | period       |   days |   beta on sticky-strike move |   NW t |    R2 |   vol pts per 1% rise |   vol pts per 1% fall |
 |:-------------|-------:|-----------------------------:|-------:|------:|----------------------:|----------------------:|
-| all          |   1966 |                        1.486 | 18.834 | 0.564 |                -0.852 |                 1.285 |
-| before curbs |   1447 |                        1.459 | 16.627 | 0.571 |                -0.871 |                 1.272 |
-| after curbs  |    519 |                        1.706 |  9.434 | 0.534 |                -0.766 |                 1.435 |
+| all          |   1966 |                        1.486 | 18.834 | 0.564 |                −0.852 |                 1.285 |
+| before curbs |   1447 |                        1.459 | 16.627 | 0.571 |                −0.871 |                 1.272 |
+| after curbs  |    519 |                        1.706 |  9.434 | 0.534 |                −0.766 |                 1.435 |
 
 ![Smile dynamics](figures/smile_dynamics.png)
+
+*Daily change in 30-day ATM implied volatility against the change a sticky-strike smile would imply, 2019 to 2026. A slope of 1 is sticky strike, 2 the local-volatility benchmark.*
 
 | period       |   ATM IV 7d % |   ATM IV 30d % |   ATM IV 90d % |   30d skew, 95%-105% (vol pts) |
 |:-------------|--------------:|---------------:|---------------:|-------------------------------:|
@@ -165,11 +175,13 @@ The rebuild runs about 0.4 points below the official index. NSE computes India V
 
 ![Term structure and skew](figures/term_skew.png)
 
+*5-day rolling medians from the daily SVI surfaces.*
+
 ### 7. Can you earn the put premium? A put-spread backtest
 
 The findings above say out-of-the-money puts are priced above what they pay. The natural trade is to sell them, with a cheaper put below as a hedge so the loss is capped. `scripts/run_spreads.py` tests that.
 
-**Rule, fixed before looking at results.** At the close of each weekly expiry day, sell the next weekly put whose Black-76 delta is closest to -0.10, and buy the traded put closest to 2% of the forward below it. Hold both to cash settlement at the index close. Strikes are chosen only from that day's closing prices, and only from contracts that traded at least 5 lots.
+**Rule, fixed before looking at results.** At the close of each weekly expiry day, sell the next weekly put whose Black-76 delta is closest to −0.10, and buy the traded put closest to 2% of the forward below it. Hold both to cash settlement at the index close. Strikes are chosen only from that day's closing prices, and only from contracts that traded at least 5 lots.
 
 **Costs.** STT on the sold put (0.05%, 0.0625% from April 2023, 0.1% from October 2024), STT of 0.125% on the intrinsic value of the long put if it is exercised, NSE transaction charges, the SEBI fee, 18% GST on those, stamp duty on the bought put, ₹20 brokerage per order, and slippage of max(0.10 points, 3% of the price) on each leg, since the bhavcopy has no bid or ask.
 
@@ -177,75 +189,77 @@ The findings above say out-of-the-money puts are priced above what they pay. The
 
 ![Put spread backtest](figures/put_spread.png)
 
+*Sell the next weekly's 10-delta put and buy the put 2% lower at each weekly expiry, hold to expiry, 20% of equity as margin, NSE charges and slippage included. Right: average P&L per trade by component, in index points.*
+
 | strategy                             |   CAGR % |   vol % |   Sharpe |   max drawdown % |   worst period % |   periods |   final value (lakh) |
 |:-------------------------------------|---------:|--------:|---------:|-----------------:|-----------------:|----------:|---------------------:|
-| put spreads, 20% of equity as margin |    -5.66 |   22.14 |    -0.14 |           -53.63 |           -20.09 |       405 |                 6.33 |
-| buy and hold NIFTY 50 (price index)  |    11.61 |   17.24 |     0.73 |           -33.20 |           -14.90 |       405 |                23.70 |
+| put spreads, 20% of equity as margin |    −5.66 |   22.14 |    −0.14 |           −53.63 |           −20.09 |       405 |                 6.33 |
+| buy and hold NIFTY 50 (price index)  |    11.61 |   17.24 |     0.73 |           −33.20 |           −14.90 |       405 |                23.70 |
 
 Where each trade's money went (index points per unit, averages over 405 weeks):
 
 | item                                 |   points per trade |
 |:-------------------------------------|-------------------:|
 | short put: premium minus payout      |               5.03 |
-| long put: payout minus premium       |              -5.07 |
-| slippage (both legs)                 |              -0.85 |
-| STT, exchange, SEBI, GST, stamp duty |              -0.03 |
-| net P&L                              |              -0.92 |
+| long put: payout minus premium       |              −5.07 |
+| slippage (both legs)                 |              −0.85 |
+| STT, exchange, SEBI, GST, stamp duty |              −0.03 |
+| net P&L                              |              −0.92 |
 
 **Before and after SEBI's curbs, and with other slippage assumptions:**
 
 | slippage assumption                      | period       |   trades |   mean return on margin % |   NW t |   win rate % |   worst % |
 |:-----------------------------------------|:-------------|---------:|--------------------------:|-------:|-------------:|----------:|
-| no slippage                              | all          |      405 |                     -0.01 |  -0.01 |        92.59 |   -100.43 |
-| no slippage                              | before curbs |      297 |                     -0.50 |  -0.53 |        92.59 |   -100.43 |
-| no slippage                              | after curbs  |      108 |                      1.34 |   1.42 |        92.59 |    -65.42 |
-| base: max(0.10 pts, 3% of price) per leg | all          |      405 |                     -0.27 |  -0.37 |        92.35 |   -100.42 |
-| base: max(0.10 pts, 3% of price) per leg | before curbs |      297 |                     -0.77 |  -0.83 |        92.26 |   -100.42 |
-| base: max(0.10 pts, 3% of price) per leg | after curbs  |      108 |                      1.12 |   1.20 |        92.59 |    -65.49 |
-| double                                   | all          |      405 |                     -0.53 |  -0.72 |        92.10 |   -100.42 |
-| double                                   | before curbs |      297 |                     -1.05 |  -1.12 |        91.92 |   -100.42 |
-| double                                   | after curbs  |      108 |                      0.90 |   0.97 |        92.59 |    -65.56 |
+| no slippage                              | all          |      405 |                     −0.01 |  −0.01 |        92.59 |   −100.43 |
+| no slippage                              | before curbs |      297 |                     −0.50 |  −0.53 |        92.59 |   −100.43 |
+| no slippage                              | after curbs  |      108 |                      1.34 |   1.42 |        92.59 |    −65.42 |
+| base: max(0.10 pts, 3% of price) per leg | all          |      405 |                     −0.27 |  −0.37 |        92.35 |   −100.42 |
+| base: max(0.10 pts, 3% of price) per leg | before curbs |      297 |                     −0.77 |  −0.83 |        92.26 |   −100.42 |
+| base: max(0.10 pts, 3% of price) per leg | after curbs  |      108 |                      1.12 |   1.20 |        92.59 |    −65.49 |
+| double                                   | all          |      405 |                     −0.53 |  −0.72 |        92.10 |   −100.42 |
+| double                                   | before curbs |      297 |                     −1.05 |  −1.12 |        91.92 |   −100.42 |
+| double                                   | after curbs  |      108 |                      0.90 |   0.97 |        92.59 |    −65.56 |
 
-Even with no slippage at all the strategy averaged -0.01% a week. After the curbs it made +1.12% a week (t = 1.2), but those 108 weeks contain no crash.
+Even with no slippage at all the strategy averaged −0.01% a week. After the curbs it made +1.12% a week (t = 1.2), but those 108 weeks contain no crash.
 
 **Stress periods.** Worst trades, COVID and the June 2024 election, with the worst closing mark along the way:
 
 | entry      | expiry     |   NIFTY move % |   short strike / spot |   result on margin % |   worst daily mark on margin % |
 |:-----------|:-----------|---------------:|----------------------:|---------------------:|-------------------------------:|
-| 2019-05-02 | 2019-05-09 |          -3.61 |                  0.98 |               -78.94 |                         -44.95 |
-| 2020-02-20 | 2020-02-27 |          -3.70 |                  0.98 |               -65.99 |                         -41.03 |
-| 2020-02-27 | 2020-03-05 |          -3.13 |                  0.96 |                 4.15 |                         -32.23 |
-| 2020-03-05 | 2020-03-12 |         -14.90 |                  0.95 |              -100.42 |                         -53.94 |
-| 2020-03-26 | 2020-04-01 |          -4.49 |                  0.80 |                 7.42 |                           0.00 |
-| 2020-04-01 | 2020-04-09 |          10.40 |                  0.89 |                 6.67 |                          -1.42 |
-| 2020-04-09 | 2020-04-16 |          -1.31 |                  0.90 |                 5.74 |                           0.00 |
-| 2020-09-17 | 2020-09-24 |          -6.17 |                  0.96 |               -97.70 |                          -7.30 |
-| 2022-06-09 | 2022-06-16 |          -6.78 |                  0.96 |              -100.07 |                         -49.16 |
-| 2023-10-19 | 2023-10-26 |          -3.91 |                  0.98 |               -85.36 |                         -22.62 |
-| 2024-05-30 | 2024-06-06 |           1.48 |                  0.93 |                 8.94 |                          -0.38 |
+| 2019-05-02 | 2019-05-09 |          −3.61 |                  0.98 |               −78.94 |                         −44.95 |
+| 2020-02-20 | 2020-02-27 |          −3.70 |                  0.98 |               −65.99 |                         −41.03 |
+| 2020-02-27 | 2020-03-05 |          −3.13 |                  0.96 |                 4.15 |                         −32.23 |
+| 2020-03-05 | 2020-03-12 |         −14.90 |                  0.95 |              −100.42 |                         −53.94 |
+| 2020-03-26 | 2020-04-01 |          −4.49 |                  0.80 |                 7.42 |                           0.00 |
+| 2020-04-01 | 2020-04-09 |          10.40 |                  0.89 |                 6.67 |                          −1.42 |
+| 2020-04-09 | 2020-04-16 |          −1.31 |                  0.90 |                 5.74 |                           0.00 |
+| 2020-09-17 | 2020-09-24 |          −6.17 |                  0.96 |               −97.70 |                          −7.30 |
+| 2022-06-09 | 2022-06-16 |          −6.78 |                  0.96 |              −100.07 |                         −49.16 |
+| 2023-10-19 | 2023-10-26 |          −3.91 |                  0.98 |               −85.36 |                         −22.62 |
+| 2024-05-30 | 2024-06-06 |           1.48 |                  0.93 |                 8.94 |                          −0.38 |
 | 2024-06-06 | 2024-06-13 |           2.53 |                  0.96 |                 3.87 |                           0.00 |
-| 2024-09-26 | 2024-10-03 |          -3.68 |                  0.98 |               -69.11 |                          -3.48 |
+| 2024-09-26 | 2024-10-03 |          −3.68 |                  0.98 |               −69.11 |                          −3.48 |
 
-The week of 5 March 2020 lost the full margin. Across the 6 COVID-period trades the losses added up to -142% of one week's margin. The June 2024 election week was fine: high implied vol pushed the 10-delta strike 7% below the index, and NIFTY recovered by expiry. The deepest mark-to-market loss before any expiry was -64% of margin, so holding to expiry did not hide larger interim losses.
+The week of 5 March 2020 lost the full margin. Across the 6 COVID-period trades the losses added up to −142% of one week's margin. The June 2024 election week was fine: high implied vol pushed the 10-delta strike 7% below the index, and NIFTY recovered by expiry. The deepest mark-to-market loss before any expiry was −64% of margin, so holding to expiry did not hide larger interim losses.
 
-**Weeks the rule could not trade.** 5 of 410 weeks had no put near 10 delta, or no traded hedge strike: 2020-03-12 (NIFTY -13.8% to expiry), 2020-03-19 (NIFTY +4.6% to expiry), 2022-02-24 (NIFTY +1.5% to expiry), 2023-06-22 (NIFTY +1.1% to expiry), 2026-03-02 (NIFTY -2.4% to expiry). On 12 March 2020 NSE had not yet listed strikes far enough below the crashed index. A trader who forced a spread on that week would very likely have lost the full margin, so the results above flatter the strategy slightly.
+**Weeks the rule could not trade.** 5 of 410 weeks had no put near 10 delta, or no traded hedge strike: 2020-03-12 (NIFTY −13.8% to expiry), 2020-03-19 (NIFTY +4.6% to expiry), 2022-02-24 (NIFTY +1.5% to expiry), 2023-06-22 (NIFTY +1.1% to expiry), 2026-03-02 (NIFTY −2.4% to expiry). On 12 March 2020 NSE had not yet listed strikes far enough below the crashed index. A trader who forced a spread on that week would very likely have lost the full margin, so the results above flatter the strategy slightly.
 
 **Other deltas, widths and a monthly version.** Reported as a robustness check, not a search for the best. With 12 variants tried, the best (monthly, 20-delta short, 1% wide, +7.0% a month, t = 1.1) is well within what chance alone would produce.
 
 | primary   | strategy                         |   trades |   credit (pts) |   width (pts) |   slippage (pts) |   mean return on margin % |   NW t |   win rate % |   full losses % |   worst % |
 |:----------|:---------------------------------|---------:|---------------:|--------------:|-----------------:|--------------------------:|-------:|-------------:|----------------:|----------:|
-|           | weekly, 10-delta short, 1% wide  |      405 |           8.05 |        184.81 |             0.97 |                     -1.33 |  -1.22 |        92.10 |            3.95 |   -101.26 |
-| yes       | weekly, 10-delta short, 2% wide  |      405 |          12.26 |        370.12 |             0.85 |                     -0.27 |  -0.37 |        92.35 |            0.74 |   -100.42 |
-|           | weekly, 10-delta short, 4% wide  |      405 |          15.66 |        737.90 |             0.76 |                      0.17 |   0.38 |        92.59 |            0.25 |   -100.18 |
-|           | weekly, 20-delta short, 1% wide  |      407 |          19.21 |        185.38 |             2.06 |                     -0.94 |  -0.58 |        83.78 |            7.62 |   -101.69 |
-|           | weekly, 20-delta short, 2% wide  |      407 |          29.17 |        370.27 |             1.77 |                     -0.44 |  -0.34 |        84.52 |            4.67 |   -100.59 |
-|           | weekly, 20-delta short, 4% wide  |      407 |          36.64 |        740.05 |             1.56 |                      0.24 |   0.32 |        85.01 |            0.74 |   -100.26 |
-|           | monthly, 10-delta short, 1% wide |       89 |           9.66 |        183.15 |             2.38 |                      0.64 |   0.28 |        94.38 |            4.49 |   -102.73 |
-|           | monthly, 10-delta short, 2% wide |       89 |          18.54 |        362.36 |             2.12 |                      0.70 |   0.31 |        94.38 |            4.49 |   -101.29 |
-|           | monthly, 10-delta short, 4% wide |       88 |          27.69 |        708.52 |             1.87 |                      0.21 |   0.11 |        95.45 |            2.27 |   -100.50 |
-|           | monthly, 20-delta short, 1% wide |       91 |          22.61 |        180.22 |             5.37 |                      7.04 |   1.07 |        85.71 |            8.79 |   -103.31 |
-|           | monthly, 20-delta short, 2% wide |       91 |          41.27 |        365.38 |             4.83 |                      2.40 |   0.79 |        87.91 |            6.59 |   -101.59 |
-|           | monthly, 20-delta short, 4% wide |       92 |          65.23 |        722.83 |             4.18 |                      2.83 |   1.17 |        89.13 |            4.35 |   -100.61 |
+|           | weekly, 10-delta short, 1% wide  |      405 |           8.05 |        184.81 |             0.97 |                     −1.33 |  −1.22 |        92.10 |            3.95 |   −101.26 |
+| yes       | weekly, 10-delta short, 2% wide  |      405 |          12.26 |        370.12 |             0.85 |                     −0.27 |  −0.37 |        92.35 |            0.74 |   −100.42 |
+|           | weekly, 10-delta short, 4% wide  |      405 |          15.66 |        737.90 |             0.76 |                      0.17 |   0.38 |        92.59 |            0.25 |   −100.18 |
+|           | weekly, 20-delta short, 1% wide  |      407 |          19.21 |        185.38 |             2.06 |                     −0.94 |  −0.58 |        83.78 |            7.62 |   −101.69 |
+|           | weekly, 20-delta short, 2% wide  |      407 |          29.17 |        370.27 |             1.77 |                     −0.44 |  −0.34 |        84.52 |            4.67 |   −100.59 |
+|           | weekly, 20-delta short, 4% wide  |      407 |          36.64 |        740.05 |             1.56 |                      0.24 |   0.32 |        85.01 |            0.74 |   −100.26 |
+|           | monthly, 10-delta short, 1% wide |       89 |           9.66 |        183.15 |             2.38 |                      0.64 |   0.28 |        94.38 |            4.49 |   −102.73 |
+|           | monthly, 10-delta short, 2% wide |       89 |          18.54 |        362.36 |             2.12 |                      0.70 |   0.31 |        94.38 |            4.49 |   −101.29 |
+|           | monthly, 10-delta short, 4% wide |       88 |          27.69 |        708.52 |             1.87 |                      0.21 |   0.11 |        95.45 |            2.27 |   −100.50 |
+|           | monthly, 20-delta short, 1% wide |       91 |          22.61 |        180.22 |             5.37 |                      7.04 |   1.07 |        85.71 |            8.79 |   −103.31 |
+|           | monthly, 20-delta short, 2% wide |       91 |          41.27 |        365.38 |             4.83 |                      2.40 |   0.79 |        87.91 |            6.59 |   −101.59 |
+|           | monthly, 20-delta short, 4% wide |       92 |          65.23 |        722.83 |             4.18 |                      2.83 |   1.17 |        89.13 |            4.35 |   −100.61 |
 
 **What this means.** The put premium in finding 2 is real, but the same premium is in the put you buy as a hedge, and slippage takes the rest. Selling naked puts keeps more of the premium but brings back the crash risk that the hedge removes.
 
@@ -257,18 +271,20 @@ Selling insurance should pay best when insurance is expensive. `scripts/run_timi
 
 ![Timed put spreads](figures/put_spread_timing.png)
 
+*Thresholds are percentiles of each signal's own past only. Same trades, NSE costs and slippage as the always-on version.*
+
 | primary   | rule                          |   weeks traded |   % of weeks |   mean per trade % |   NW t |   win rate % |   full losses |   CAGR % |   max drawdown % |   final value (lakh) |   vs always on, t |
 |:----------|:------------------------------|---------------:|-------------:|-------------------:|-------:|-------------:|--------------:|---------:|-----------------:|---------------------:|------------------:|
-|           | always on                     |            354 |       100.00 |              -0.30 |  -0.37 |        92.37 |             3 |    -6.02 |           -50.63 |                 6.53 |            nan    |
-|           | India VIX in top 50%          |            126 |        35.59 |              -0.33 |  -0.23 |        92.06 |             3 |    -2.69 |           -39.21 |                 8.29 |              0.31 |
-|           | skew in top 50%               |            107 |        30.23 |               0.39 |   0.25 |        94.39 |             2 |     0.11 |           -28.28 |                10.08 |              0.64 |
-|           | India VIX and skew in top 50% |             74 |        20.90 |               0.70 |   0.37 |        94.59 |             2 |     0.69 |           -28.28 |                10.48 |              0.64 |
-| yes       | India VIX in top 33%          |             63 |        17.80 |               1.48 |   0.87 |        93.65 |             1 |     2.23 |           -20.09 |                11.64 |              0.78 |
-| yes       | skew in top 33%               |             63 |        17.80 |              -0.02 |  -0.01 |        93.65 |             2 |    -0.86 |           -30.67 |                 9.43 |              0.43 |
-| yes       | India VIX and skew in top 33% |             32 |         9.04 |              -0.66 |  -0.21 |        90.62 |             1 |    -1.06 |           -20.09 |                 9.29 |              0.33 |
-|           | India VIX in top 20%          |             26 |         7.34 |               0.37 |   0.10 |        92.31 |             1 |    -0.12 |           -20.09 |                 9.92 |              0.44 |
-|           | skew in top 20%               |             36 |        10.17 |              -3.22 |  -0.84 |        88.89 |             2 |    -4.07 |           -36.31 |                 7.52 |             -0.05 |
-|           | India VIX and skew in top 20% |             13 |         3.67 |              -4.63 |  -0.66 |        84.62 |             1 |    -2.10 |           -20.09 |                 8.64 |              0.17 |
+|           | always on                     |            354 |       100.00 |              −0.30 |  −0.37 |        92.37 |             3 |    −6.02 |           −50.63 |                 6.53 |            nan    |
+|           | India VIX in top 50%          |            126 |        35.59 |              −0.33 |  −0.23 |        92.06 |             3 |    −2.69 |           −39.21 |                 8.29 |              0.31 |
+|           | skew in top 50%               |            107 |        30.23 |               0.39 |   0.25 |        94.39 |             2 |     0.11 |           −28.28 |                10.08 |              0.64 |
+|           | India VIX and skew in top 50% |             74 |        20.90 |               0.70 |   0.37 |        94.59 |             2 |     0.69 |           −28.28 |                10.48 |              0.64 |
+| yes       | India VIX in top 33%          |             63 |        17.80 |               1.48 |   0.87 |        93.65 |             1 |     2.23 |           −20.09 |                11.64 |              0.78 |
+| yes       | skew in top 33%               |             63 |        17.80 |              −0.02 |  −0.01 |        93.65 |             2 |    −0.86 |           −30.67 |                 9.43 |              0.43 |
+| yes       | India VIX and skew in top 33% |             32 |         9.04 |              −0.66 |  −0.21 |        90.62 |             1 |    −1.06 |           −20.09 |                 9.29 |              0.33 |
+|           | India VIX in top 20%          |             26 |         7.34 |               0.37 |   0.10 |        92.31 |             1 |    −0.12 |           −20.09 |                 9.92 |              0.44 |
+|           | skew in top 20%               |             36 |        10.17 |              −3.22 |  −0.84 |        88.89 |             2 |    −4.07 |           −36.31 |                 7.52 |             −0.05 |
+|           | India VIX and skew in top 20% |             13 |         3.67 |              −4.63 |  −0.66 |        84.62 |             1 |    −2.10 |           −20.09 |                 8.64 |              0.17 |
 
 *vs always on, t: Newey-West t-statistic of the weekly difference from trading every week.*
 
@@ -276,12 +292,12 @@ Selling insurance should pay best when insurance is expensive. `scripts/run_timi
 
 | signal    | level vs own history   |   weeks |   mean per trade % |   NW t |   full losses |   mean credit (pts) |   mean width (pts) |
 |:----------|:-----------------------|--------:|-------------------:|-------:|--------------:|--------------------:|-------------------:|
-| India VIX | low third              |     176 |              -1.45 |  -1.35 |             0 |               12.01 |             426.14 |
+| India VIX | low third              |     176 |              −1.45 |  −1.35 |             0 |               12.01 |             426.14 |
 | India VIX | middle third           |     114 |               0.47 |   0.30 |             2 |               14.35 |             381.58 |
 | India VIX | top third              |      63 |               1.48 |   0.87 |             1 |               13.67 |             305.56 |
-| skew      | low third              |     193 |              -0.32 |  -0.31 |             1 |               12.45 |             409.07 |
-| skew      | middle third           |      98 |              -0.42 |  -0.31 |             0 |               13.63 |             382.65 |
-| skew      | top third              |      63 |              -0.02 |  -0.01 |             2 |               14.06 |             342.86 |
+| skew      | low third              |     193 |              −0.32 |  −0.31 |             1 |               12.45 |             409.07 |
+| skew      | middle third           |      98 |              −0.42 |  −0.31 |             0 |               13.63 |             382.65 |
+| skew      | top third              |      63 |              −0.02 |  −0.01 |             2 |               14.06 |             342.86 |
 
 Spreads sold when India VIX was low lost 1.45% per trade and those sold when it was high made money, which is the expected direction, but none of the thirds is statistically different from zero. The skew sorts nothing.
 
@@ -289,14 +305,14 @@ Spreads sold when India VIX was low lost 1.45% per trade and those sold when it 
 
 | entry      |   result on margin % |   India VIX |   VIX rank |   skew (vol pts) |   skew rank | India VIX rule   | skew rule   | India VIX and skew rule   |
 |:-----------|---------------------:|------------:|-----------:|-----------------:|------------:|:-----------------|:------------|:--------------------------|
-| 2020-02-20 |               -65.99 |       13.70 |       0.15 |             3.78 |        0.34 | sat out          | sat out     | sat out                   |
-| 2020-03-05 |              -100.42 |       23.25 |       0.93 |             7.15 |        0.98 | traded           | traded      | traded                    |
-| 2020-09-17 |               -97.70 |       20.10 |       0.62 |             5.52 |        0.83 | sat out          | traded      | sat out                   |
-| 2022-06-09 |              -100.07 |       19.14 |       0.53 |             3.31 |        0.21 | sat out          | sat out     | sat out                   |
-| 2023-10-19 |               -85.36 |       10.90 |       0.02 |             3.15 |        0.20 | sat out          | sat out     | sat out                   |
-| 2024-04-10 |               -66.46 |       11.11 |       0.04 |             2.66 |        0.14 | sat out          | sat out     | sat out                   |
-| 2024-09-26 |               -69.11 |       12.00 |       0.11 |             3.73 |        0.45 | sat out          | sat out     | sat out                   |
-| 2025-04-03 |               -65.49 |       13.60 |       0.24 |             3.56 |        0.42 | sat out          | sat out     | sat out                   |
+| 2020-02-20 |               −65.99 |       13.70 |       0.15 |             3.78 |        0.34 | sat out          | sat out     | sat out                   |
+| 2020-03-05 |              −100.42 |       23.25 |       0.93 |             7.15 |        0.98 | traded           | traded      | traded                    |
+| 2020-09-17 |               −97.70 |       20.10 |       0.62 |             5.52 |        0.83 | sat out          | traded      | sat out                   |
+| 2022-06-09 |              −100.07 |       19.14 |       0.53 |             3.31 |        0.21 | sat out          | sat out     | sat out                   |
+| 2023-10-19 |               −85.36 |       10.90 |       0.02 |             3.15 |        0.20 | sat out          | sat out     | sat out                   |
+| 2024-04-10 |               −66.46 |       11.11 |       0.04 |             2.66 |        0.14 | sat out          | sat out     | sat out                   |
+| 2024-09-26 |               −69.11 |       12.00 |       0.11 |             3.73 |        0.45 | sat out          | sat out     | sat out                   |
+| 2025-04-03 |               −65.49 |       13.60 |       0.24 |             3.56 |        0.42 | sat out          | sat out     | sat out                   |
 
 The rules mostly avoided the losses that came out of calm markets (low India VIX, flat skew). They did not avoid the one that mattered most: on 5 March 2020 India VIX and the skew were both already high, every rule traded, and the spread lost its full margin.
 

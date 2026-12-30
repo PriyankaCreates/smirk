@@ -13,7 +13,7 @@ TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
     "figure.dpi": 150, "savefig.dpi": 150, "savefig.bbox": "tight",
-    "font.size": 10, "axes.titlesize": 12, "axes.titleweight": "bold",
+    "font.size": 10, "axes.titlesize": 11, "axes.titleweight": "normal",
     "axes.edgecolor": GRID, "axes.labelcolor": TEXT2, "xtick.color": TEXT2, "ytick.color": TEXT2,
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
     "axes.spines.top": False, "axes.spines.right": False,
@@ -27,10 +27,14 @@ def save(fig, path) -> None:
     plt.close(fig)
 
 
-def title(ax, main: str, sub: str | None = None) -> None:
-    ax.set_title(main, loc="left", color=TEXT, pad=20 if sub else 6)
-    if sub:
-        ax.text(0, 1.02, sub, transform=ax.transAxes, fontsize=8.5, color=TEXT2)
+def title(ax, main: str) -> None:
+    """Short descriptive panel title; explanations belong in the caption."""
+    ax.set_title(main, loc="left", color=TEXT, pad=6)
+
+
+def signed(x: float, spec: str = "+.2f") -> str:
+    """Format a number with a true minus sign (U+2212) for chart labels."""
+    return format(x, spec).replace("-", "\u2212")
 
 
 def mark_events(ax, events, y=0.98) -> None:

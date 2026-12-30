@@ -15,7 +15,8 @@ linkcolor: black
 urlcolor: black
 citecolor: black
 header-includes:
-  - \makeatletter\def\fps@figure{tbp}\makeatother
+  - \makeatletter\def\fps@figure{!htbp}\makeatother
+  - \usepackage{flafter}
   - \usepackage[font=small,labelfont=bf]{caption}
   - \setlength{\LTcapwidth}{\textwidth}
 ---
@@ -34,36 +35,42 @@ For each day and expiry:
 1. **Forward.** From put-call parity, $C(K) - P(K) = D\,(F - K)$: the median of $K + (C - P)/D$ over strikes within 6% of the futures price where both legs traded, refined with weights near the money, with $D$ from a flat 6.5% rate. Monthly forwards from parity sit a median 2.1 bp from the futures close.
 2. **Quotes.** Out-of-the-money options with at least 5 contracts traded, a price of at least 0.50 rupees and $|\Delta| \ge 0.02$.
 3. **Static arbitrage.** Mapped to calls by parity, prices must fall with strike, by no more than the strike step, and be convex, within a tick-sized tolerance. 19% of traded quotes fail, nearly all far-wing contracts stuck near a 2 rupee floor.
-4. **SVI.** A raw SVI smile per expiry with at least 6 quotes, fitted in vol space with a robust loss. Median error 0.21 vol points. Butterfly arbitrage (Gatheral's $g(k) < 0$) appears in 0.3% of smiles, calendar arbitrage in 1.6% of neighbouring pairs.
-5. **SSVI.** A power-law SSVI surface per day, parameterised so that it is free of static arbitrage by construction (Gatheral and Jacquier, 2014). Its median error is 0.65 vol points: the price of guaranteed no-arbitrage is a surface that cannot follow NIFTY's steep, short-dated put skew as closely as separate smiles.
+4. **SVI.** With log-moneyness $k = \ln(K/F)$ and total implied variance $w(k) = \sigma_{\mathrm{BS}}^2(k)\,T$, each expiry with at least 6 quotes is fitted with raw SVI (Gatheral, 2004),
+   $$w(k) = a + b\left\{\rho\,(k - m) + \sqrt{(k - m)^2 + s^2}\right\},$$
+   in volatility space with a robust loss. Median error 0.21 vol points. Butterfly arbitrage (Gatheral's $g(k) < 0$) appears in 0.3% of smiles, calendar arbitrage in 1.6% of neighbouring pairs.
+5. **SSVI.** Each day is also fitted with a single SSVI surface (Gatheral and Jacquier, 2014),
+   $$w(k, \theta_t) = \frac{\theta_t}{2}\left\{1 + \rho\,\varphi(\theta_t)\,k + \sqrt{\left(\varphi(\theta_t)\,k + \rho\right)^2 + 1 - \rho^2}\right\}, \qquad \varphi(\theta) = \frac{\eta}{\theta^{\gamma}(1 + \theta)^{1 - \gamma}},$$
+   where $\theta_t$ is the at-the-money total variance of expiry $t$. With this power-law $\varphi$ the surface is free of static arbitrage by construction. Its median error is 0.65 vol points, higher than for the separate SVI smiles, because one set of parameters cannot follow NIFTY's steep short-dated put skew as closely.
 
 ![NIFTY implied volatility on 28 December 2026. Left: traded, arbitrage-cleaned closing quotes (dots) and the SVI fit for each expiry up to 120 days (lines). Right: the surface, with total variance interpolated linearly in time between fitted expiries; blank where no strikes traded.](../figures/surface_example.png){width=95%}
 
-**Validation.** Applying the CBOE model-free variance formula to the two nearest monthly expiries and interpolating to 30 days rebuilds India VIX with a correlation of 0.997 in levels and 0.92 in daily changes. The rebuild runs 0.45 points low on average because the bhavcopy has thinner far wings than the live quotes NSE uses.
+**Validation.** The CBOE model-free variance for an expiry $T$ is
+$$\sigma^2 = \frac{2}{T}\sum_i \frac{\Delta K_i}{K_i^2}\,\frac{Q(K_i)}{D} - \frac{1}{T}\left(\frac{F}{K_0} - 1\right)^2,$$
+where $Q(K_i)$ is the out-of-the-money option price at strike $K_i$ and $K_0$ is the first strike at or below $F$. Applying it to the two nearest monthly expiries and interpolating to 30 days rebuilds India VIX with a correlation of 0.997 in levels and 0.92 in daily changes. The rebuild runs 0.45 points low on average because the bhavcopy has thinner far wings than the live quotes NSE uses.
 
 ![India VIX rebuilt from bhavcopy closing prices with the CBOE model-free formula on the two nearest monthly expiries, against the official index (left), and the distribution of daily differences (right).](../figures/vix_rebuild.png){width=95%}
 
 # Where the premium sits
 
-Each week, at the close of one weekly expiry, I sell the next weekly's ATM straddle and, separately, its 10- and 25-delta puts and calls, and hold them to cash settlement. The 409 holding periods do not overlap. Costs are STT on the sale, NSE transaction charges with GST, and 1% of premium for slippage.
+Each week, at the close of one weekly expiry, I sell the next weekly's ATM straddle and, separately, its 10- and 25-delta puts and calls, and hold them to cash settlement. The 409 holding periods do not overlap. Costs are STT on the sale, NSE transaction charges with GST, and 1% of premium for slippage. For each leg I report the ratio $\sum_j \Pi_j / \sum_j X_j$ of total premium collected to total payoff at expiry over all weeks $j$.
 
-| leg           |   weeks |   K/F |   ratio |   CI low |   CI high |   P&L % |     t |
+| leg           |   weeks |   $K/F$ |   ratio |   CI low |   CI high |   P&L % |     $t$ |
 |:--------------|--------:|------:|--------:|---------:|----------:|--------:|------:|
 | 10-delta put  |     406 |  0.97 |    1.33 |     0.89 |      2.23 |   23.56 |  0.86 |
 | 25-delta put  |     409 |  0.99 |    1.12 |     0.87 |      1.52 |    9.45 |  0.65 |
-| ATM straddle  |     409 |  1.00 |    0.98 |     0.91 |      1.06 |   -2.85 | -0.65 |
-| 25-delta call |     409 |  1.01 |    0.88 |     0.72 |      1.13 |  -14.14 | -1.33 |
-| 10-delta call |     409 |  1.03 |    0.86 |     0.60 |      1.34 |  -17.70 | -0.95 |
+| ATM straddle  |     409 |  1.00 |    0.98 |     0.91 |      1.06 |   $-2.85$ | $-0.65$ |
+| 25-delta call |     409 |  1.01 |    0.88 |     0.72 |      1.13 |  $-14.14$ | $-1.33$ |
+| 10-delta call |     409 |  1.03 |    0.86 |     0.60 |      1.34 |  $-17.70$ | $-0.95$ |
 
-Table: Weekly option legs, all 409 weeks. K/F: strike over forward. Ratio: premium collected over payoff at expiry. CI: 95% moving-block bootstrap interval for the ratio. P&L %: after costs, in percent of premium. t: Newey-West t-statistic.
+Table: Weekly option legs, all 409 weeks. $K/F$: strike over forward. Ratio: premium collected over payoff at expiry. CI: 95% moving-block bootstrap interval for the ratio. P&L %: after costs, in percent of premium. $t$: Newey-West $t$-statistic.
 
-![Weekly option legs sold at the close of each weekly expiry and held to settlement, February 2019 to December 2026. Left: premium collected divided by payoff at expiry, with 95% moving-block bootstrap intervals. Right: cumulative P&L after STT, exchange fees and 1% slippage, in percent of the index.](../figures/paper_weekly_legs.png){width=95%}
+![Weekly option legs sold at the close of each weekly expiry and held to settlement, February 2019 to December 2026. Left: premium collected divided by payoff at expiry, with 95% moving-block bootstrap intervals. Right: cumulative P&L after STT, exchange fees and 1% slippage, in percent of the index.](../figures/headline.png){width=95%}
 
 The straddle collected 0.98 rupees per rupee of payout, with an interval that sits around 1. It won 55% of weeks and still lost money after costs, because the losing weeks are large. Puts collected more than they paid and calls less, a pattern that fits an index that mostly rose (calls were cheap in hindsight) and crashed once (puts paid out in March 2020).
 
-The variance comparison makes the same point without picking strikes:
+A comparison of implied with realized variance, which does not depend on a choice of strikes, gives the same result (Table 2). The variance ratio is the mean implied variance divided by the mean variance subsequently realized over the same horizon.
 
-| horizon           | implied                |   IV % |   RV % |   var ratio |    t |
+| horizon           | implied                |   IV % |   RV % |   var ratio |    $t$ |
 |:------------------|:-----------------------|-------:|-------:|------------:|-----:|
 | 1 week            | ATM implied vol        |  17.36 |  17.29 |        1.01 | 0.10 |
 | 1 week            | model-free             |  18.30 |  17.29 |        1.12 | 1.32 |
@@ -74,42 +81,44 @@ The variance comparison makes the same point without picking strikes:
 | 30 days, ex COVID | ATM implied vol        |  15.48 |  14.09 |        1.21 | 3.31 |
 | 30 days, ex COVID | India VIX (model-free) |  16.77 |  14.09 |        1.42 | 6.03 |
 
-Table: Implied against realized variance. IV and RV are root-mean-square implied and realized volatility; var ratio is mean implied over mean realized variance; t is the Newey-West t-statistic of the variance gap. Ex COVID excludes February to May 2020.
+Table: Implied against realized variance. IV and RV are root-mean-square implied and realized volatility; var ratio is mean implied over mean realized variance; $t$ is the Newey-West $t$-statistic of the variance gap. Ex COVID excludes February to May 2020.
 
-Over the full sample, ATM implied variance is within a few percent of what the index delivered; across all strikes it is 12% to 17% higher. Outside the COVID crash, ATM options did carry a premium (1.10x weekly, 1.21x over 30 days), but one crash erased it. The all-strike premium is about twice as large and survived the crash: most of NIFTY's volatility premium is a price for crash insurance.
+Over the full sample, ATM implied variance is within a few percent of what the index delivered; across all strikes it is 12% to 17% higher. Outside the COVID crash, ATM options did carry a premium (1.10 weekly, 1.21 over 30 days), but over the full sample the crash offsets it. The premium measured across all strikes is roughly twice as large and remains positive when the crash is included, which indicates that most of NIFTY's volatility premium is compensation for crash risk.
 
 # SEBI's curbs
 
 From 20 November 2024 SEBI allowed one weekly index expiry per exchange, raised the minimum contract size and added an extra margin on expiry day, with more measures from February and April 2025. If retail demand had pushed weekly prices up, these rules should have lowered them.
 
-| leg           | period       |   weeks |   ratio |   CI low |   CI high |     t |
+| leg           | period       |   weeks |   ratio |   CI low |   CI high |     $t$ |
 |:--------------|:-------------|--------:|--------:|---------:|----------:|------:|
 | 10-delta put  | before curbs |     297 |    1.08 |     0.69 |      2.02 |  0.24 |
 | 10-delta put  | after curbs  |     109 |    2.51 |     1.27 |      7.58 |  3.21 |
 | 25-delta put  | before curbs |     300 |    1.08 |     0.78 |      1.58 |  0.42 |
 | 25-delta put  | after curbs  |     109 |    1.20 |     0.84 |      1.82 |  1.02 |
-| ATM straddle  | before curbs |     300 |    0.98 |     0.89 |      1.07 | -0.56 |
-| ATM straddle  | after curbs  |     109 |    0.99 |     0.87 |      1.14 | -0.35 |
-| 25-delta call | before curbs |     300 |    0.88 |     0.70 |      1.13 | -1.24 |
-| 25-delta call | after curbs  |     109 |    0.90 |     0.60 |      1.66 | -0.53 |
-| 10-delta call | before curbs |     300 |    0.90 |     0.62 |      1.44 | -0.72 |
-| 10-delta call | after curbs  |     109 |    0.78 |     0.41 |      2.16 | -0.63 |
+| ATM straddle  | before curbs |     300 |    0.98 |     0.89 |      1.07 | $-0.56$ |
+| ATM straddle  | after curbs  |     109 |    0.99 |     0.87 |      1.14 | $-0.35$ |
+| 25-delta call | before curbs |     300 |    0.88 |     0.70 |      1.13 | $-1.24$ |
+| 25-delta call | after curbs  |     109 |    0.90 |     0.60 |      1.66 | $-0.53$ |
+| 10-delta call | before curbs |     300 |    0.90 |     0.62 |      1.44 | $-0.72$ |
+| 10-delta call | after curbs  |     109 |    0.78 |     0.41 |      2.16 | $-0.63$ |
 
 Table: Weekly option legs before and after SEBI's curbs of 20 November 2024. Columns as in Table 1.
 
-ATM pricing did not change (0.98x before, 0.99x after; t = 0.1 for the difference in weekly P&L). Far puts look richer after the curbs, but the 109 weeks since contain no crash. That is exactly the case in which a put seller looks good, so this is not evidence of a change.
+ATM pricing did not change (0.98 before, 0.99 after; $t = 0.1$ for the difference in weekly P&L). Far out-of-the-money puts look more expensive after the curbs, but the 109 weeks since contain no crash. Put sellers earn the most in a sample without a crash, so this difference is not evidence of a change in pricing.
 
 # Smile dynamics
 
-| period       |   days |   beta |     t |   R2 |   per 1% rise |   per 1% fall |
+| period       |   days |   $\beta$ |     $t$ |   $R^2$ |   per 1% rise |   per 1% fall |
 |:-------------|-------:|-------:|------:|-----:|--------------:|--------------:|
-| all          |   1966 |   1.49 | 18.83 | 0.56 |         -0.85 |          1.28 |
-| before curbs |   1447 |   1.46 | 16.63 | 0.57 |         -0.87 |          1.27 |
-| after curbs  |    519 |   1.71 |  9.43 | 0.53 |         -0.77 |          1.43 |
+| all          |   1966 |   1.49 | 18.83 | 0.56 |         $-0.85$ |          1.28 |
+| before curbs |   1447 |   1.46 | 16.63 | 0.57 |         $-0.87$ |          1.27 |
+| after curbs  |    519 |   1.71 |  9.43 | 0.53 |         $-0.77$ |          1.43 |
 
-Table: Daily change in 30-day ATM implied volatility regressed on the change implied by a sticky-strike smile (beta), with Newey-West t-statistics, and the average move in vol points per 1% rise or fall in NIFTY.
+Table: Daily change in 30-day ATM implied volatility regressed on the change implied by a sticky-strike smile ($\beta$), with Newey-West $t$-statistics, and the average move in vol points per 1% rise or fall in NIFTY.
 
-When NIFTY moves, 30-day ATM vol moves 1.49 times the amount implied by sliding along yesterday's smile, between sticky strike (1) and the local-volatility benchmark (about 2; Derman, 1999). Vol rises 1.28 points for each 1% fall and falls 0.85 points for each 1% rise. For hedging, sticky strike understates how much a NIFTY put's vega rises in a sell-off.
+I regress the daily change in 30-day ATM implied volatility on the change a sticky-strike smile would imply,
+$$\Delta\sigma_t = \alpha + \beta\,\Delta\sigma_t^{\mathrm{SS}} + \varepsilon_t, \qquad \Delta\sigma_t^{\mathrm{SS}} = \left.\frac{\partial \sigma_{t-1}}{\partial k}\right|_{k=0} r_t,$$
+where $r_t$ is the daily log return of NIFTY (Table 4). When NIFTY moves, 30-day ATM vol moves $\beta = 1.49$ times the amount implied by sliding along the previous day's smile, between sticky strike (1) and the local-volatility benchmark (about 2; Derman, 1999). Vol rises 1.28 points for each 1% fall and falls 0.85 points for each 1% rise. For hedging, this means a sticky-strike assumption understates how much the value of a NIFTY put rises through volatility in a sell-off.
 
 # Limitations
 

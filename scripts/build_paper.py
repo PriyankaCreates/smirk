@@ -23,7 +23,7 @@ def longtable_to_table(tex: str) -> str:
         head = body.split("\\endfirsthead")[0]
         head = re.sub(r"\\caption\{.*?\}\\tabularnewline", "", head, flags=re.S)
         rows = body.split("\\endlastfoot")[-1]
-        out = ["\\begin{table}[tbp]", "\\centering\\small"]
+        out = ["\\begin{table}[!htbp]", "\\centering\\small"]
         if cap:
             out.append(f"\\caption{{{cap.group(1)}}}")
         out += [f"\\begin{{tabular}}{{{spec}}}", head.strip(), rows.strip(), "\\bottomrule\\noalign{}",
