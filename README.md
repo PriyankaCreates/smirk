@@ -320,7 +320,7 @@ make surfaces    # every daily surface (about 15 minutes on 4 cores)
 make studies     # all tables in results/
 make spreads     # put-spread backtest and the India VIX / skew timing test (results/put_spread_*.md)
 make figures headline
-make paper       # research note PDF (needs pandoc and LibreOffice)
+make paper       # research note PDF (needs pandoc and TeX Live)
 ```
 
 Data is cached in `data/` (or `$SMIRK_DATA_DIR`) and is not committed. `requirements-lock.txt` pins the versions used for the committed results.

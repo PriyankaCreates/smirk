@@ -15,7 +15,7 @@ ORDER = ["10-delta put", "25-delta put", "ATM straddle", "25-delta call", "10-de
 CURBS = pd.Timestamp("2024-11-20")
 
 
-def main():
+def main(paper: bool = False):
     legs = pd.read_csv(RES / "weekly_legs.csv")
     trades = pd.read_csv(RES / "weekly_legs_trades.csv", parse_dates=["entry", "expiry"])
     key = json.loads((RES / "key_numbers.json").read_text())
@@ -47,6 +47,11 @@ def main():
     ax.set_ylabel("Cumulative P&L after costs, % of index")
     ax.legend(fontsize=8.5, loc="upper left", bbox_to_anchor=(0, -0.08), ncol=3)
     ax.set_title("Selling each one every week", loc="left", color=TEXT)
+    if paper:   # research note: no chart headline, the caption says it
+        fig.subplots_adjust(top=0.92, wspace=0.22, bottom=0.2)
+        save(fig, ROOT / "figures" / "paper_weekly_legs.png")
+        print("saved figures/paper_weekly_legs.png")
+        return
     fig.suptitle("Weekly at-the-money NIFTY options priced the coming week's move almost exactly. Any extra premium sat in the puts.",
                  x=0.06, ha="left", fontsize=12.5, fontweight="bold", color=TEXT)
     ve = {(v["horizon"], v["implied measure"]): v for v in key["variance_decomposition"]}
@@ -60,4 +65,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(paper="--paper" in sys.argv)
