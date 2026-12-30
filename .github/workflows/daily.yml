@@ -9,8 +9,6 @@ on:
     - cron: "30 14 * * 1-5"   # 20:00 IST
     - cron: "30 17 * * 1-5"   # 23:00 IST, second try if NSE posted late
   workflow_dispatch:
-  push:
-    branches: [daily-update]   # temporary: checks NSE can be reached from GitHub's runners
 
 permissions:
   contents: write
@@ -33,14 +31,8 @@ jobs:
       - name: Install
         run: pip install -r requirements-lock.txt && pip install -e .
       - name: Fetch the newest NSE file and rebuild the surface
-        run: |
-          if [ "${{ github.event_name }}" = "push" ]; then
-            python scripts/daily_update.py --dry-run
-          else
-            python scripts/daily_update.py
-          fi
+        run: python scripts/daily_update.py
       - name: Commit if anything changed
-        if: github.event_name != 'push'
         run: |
           git add results/latest figures/latest_surface.png README.md
           if git diff --cached --quiet; then echo "Nothing new to commit."; exit 0; fi
