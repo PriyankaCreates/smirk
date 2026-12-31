@@ -11,11 +11,11 @@
 *Left: premium collected over payoff at expiry for weekly NIFTY options sold at the NSE close on the previous expiry and held to settlement, 409 expiries from February 2019 to December 2026, with 95% block-bootstrap intervals. Right: cumulative P&L after STT, exchange fees and 1% slippage, in percent of the index.*
 
 <!-- daily:start -->
-**Today's surface, updated 30 Dec 2026** (NSE close; refreshed every weekday evening by [a scheduled workflow](.github/workflows/daily.yml)).
+**Today's surface, updated 31 Dec 2026** (NSE close; refreshed every weekday evening by [a scheduled workflow](.github/workflows/daily.yml)).
 
 | NIFTY | ATM vol 7d | ATM vol 30d | ATM vol 90d | 30-day skew (95%-105%) | India VIX rebuilt |
 |---:|---:|---:|---:|---:|---:|
-| 25,078.65 | 11.8% | 13.2% | 13.4% | 2.0 vol pts | 13.2 |
+| 25,309.90 | 11.2% | 13.4% | 13.3% | 2.1 vol pts | 13.1 |
 
 ![Today's NIFTY smiles and term structure](figures/latest_surface.png)
 <!-- daily:end -->

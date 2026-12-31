@@ -1,13 +1,13 @@
 {
-  "date": "2026-12-30",
-  "spot": 25078.65,
-  "near_future": 25249.6,
-  "atm_iv_7d": 0.11776,
-  "atm_iv_30d": 0.13177,
-  "atm_iv_90d": 0.133523,
-  "skew30_95_105": 0.019843,
-  "vix_rebuild": 13.166091,
-  "svi_rmse_volpts": 0.14,
+  "date": "2026-12-31",
+  "spot": 25309.9,
+  "near_future": 25369.0,
+  "atm_iv_7d": 0.11158,
+  "atm_iv_30d": 0.134069,
+  "atm_iv_90d": 0.132784,
+  "skew30_95_105": 0.021172,
+  "vix_rebuild": 13.143008,
+  "svi_rmse_volpts": 0.125,
   "expiries_fitted": 9,
-  "quotes": 357
+  "quotes": 387
 }
